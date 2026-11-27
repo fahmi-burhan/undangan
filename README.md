@@ -52,5 +52,5 @@ web/src/                landing/ · undangan/ (tema walimah) · admin/ · kelola
 seed/<slug>/            undangan bawaan (konten JSON + berkas) yang dimuat ke database saat pertama jalan
 scripts/                admin-password, guests-import, guest-links, db-backup, generate-art (ornamen semua tema), og-landing
 tests/                  node:test + supertest
-data/                   (tidak di git) wedding.db, files/<slug>/{publik,referensi}, backups/
+data/                   (tidak di git) undangan.db, files/<slug>/{publik,referensi}, backups/
 ```

@@ -12,7 +12,7 @@ const path = require('node:path');
 module.exports = {
   apps: [
     {
-      name: 'wedding',
+      name: 'undangan',
       cwd: path.resolve(__dirname, '..'),
       script: 'server/index.ts',
       interpreter: 'node',

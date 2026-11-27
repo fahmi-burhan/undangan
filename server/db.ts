@@ -5,7 +5,7 @@
  * Memanggil: better-sqlite3, server/migrate.ts.
  *
  * Kenapa SQLite? Undangan punya ratusan—bukan jutaan—RSVP. SQLite menyimpan semuanya di satu berkas
- * (data/wedding.db) yang permanen di VPS, mudah di-backup (salin satu berkas), tanpa server database terpisah.
+ * (data/undangan.db) yang permanen di VPS, mudah di-backup (salin satu berkas), tanpa server database terpisah.
  */
 import Database from 'better-sqlite3';
 import { mkdirSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { migrate } from './migrate.ts';
 
 export type DB = Database.Database;
 
-export const DEFAULT_DB_PATH = resolve(import.meta.dirname, '..', 'data', 'wedding.db');
+export const DEFAULT_DB_PATH = resolve(import.meta.dirname, '..', 'data', 'undangan.db');
 
 /** Buka database (buat folder bila belum ada) lalu jalankan migration yang belum diterapkan. */
 export function openDb(path: string = process.env.DB_PATH || DEFAULT_DB_PATH): DB {

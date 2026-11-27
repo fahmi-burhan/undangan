@@ -126,7 +126,7 @@ Tamu tanpa tautan personal tetap bisa RSVP dengan kuota default undangan (Pengat
 Alurnya: **commit → push ke GitHub `main` → VPS menarik dari GitHub**.
 
 ### 9A. VPS yang dipakai saat ini (Caddy + pm2 + skrip deploy)
-Detail host disimpan di catatan lokal yang tidak di-commit. Setelah push: `ssh <user-aplikasi>@<server> deploy-app wedding`.
+Detail host disimpan di catatan lokal yang tidak di-commit. Setelah push: `ssh <user-aplikasi>@<server> deploy-app undangan`.
 Migrasi database berjalan otomatis saat aplikasi start; undangan bawaan dari `seed/` diisi bila kontennya masih kosong (konten yang sudah diubah di panel tidak ditimpa).
 
 **Sekali saja untuk versi platform ini:**
