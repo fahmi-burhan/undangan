@@ -5,17 +5,28 @@
  * Memanggil: tidak ada (fungsi murni penghasil string SVG).
  *
  * Posisi acak memakai PRNG ber-seed → hasil selalu sama setiap dijalankan.
+ * Palet bisa diganti per TEMA lewat usePalette() (shared/themes.ts) sebelum menggambar.
  */
+import { findTheme } from '../../shared/themes.ts';
 
-// ── Palet (selaras dengan token di web/src/styles/main.css) ──────────────────────────────
+// ── Palet aktif (default: tema hydrangea). `blue` = warna bunga utama tema (nama lama dipertahankan). ──
 export const C = {
   blue: ['#56707D', '#6E8591', '#8A9EA8', '#A9BAC3', '#C7D3D9'], // tua → muda (aksen bunga)
   petalWhite: '#FBFAF7',
   cream: ['#D5C3B0', '#E2D4C5', '#EFE6DB'],
-  leaf: ['#8C989C', '#A3AEB1', '#C3CBCD'], // daun abu-sage (tidak menambah warna hijau di luar palet)
+  leaf: ['#8C989C', '#A3AEB1', '#C3CBCD'],
   line: '#9CA0A2',
   ink: '#1E2022',
 };
+
+/** Ganti palet aktif sesuai tema (dipanggil generator sebelum menggambar). */
+export function usePalette(themeId: string) {
+  const t = findTheme(themeId);
+  C.blue = [...t.art.bloom];
+  C.cream = [...t.art.cream];
+  C.leaf = [...t.art.leaf];
+  return t;
+}
 
 // ── PRNG ber-seed (mulberry32) ───────────────────────────────────────────────────────────
 export function prng(seed: number) {
@@ -32,7 +43,7 @@ export const f = (n: number) => Number(n.toFixed(1));
 export const pick = <T>(rnd: () => number, arr: T[]) => arr[Math.floor(rnd() * arr.length)];
 
 // Filter "cat air": tepi sedikit bergelombang + warna sedikit meresap.
-export const WATERCOLOR_FILTER = `
+export const watercolorFilter = () => `
   <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
@@ -151,5 +162,5 @@ export function vine(p: number[], leaves: number, seed: number, leafLen = 16): s
 }
 
 export const svg = (w: number, h: number, body: string, extraDefs = '') =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><defs>${WATERCOLOR_FILTER}${extraDefs}</defs>${body}</svg>\n`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><defs>${watercolorFilter()}${extraDefs}</defs>${body}</svg>\n`;
 

@@ -1,11 +1,12 @@
 /**
- * scripts/process-assets.ts — mengubah gambar dari klien (referensi/) menjadi aset web transparan.
+ * scripts/process-assets.ts — mengubah gambar dari klien (folder referensi undangan) menjadi aset web transparan.
  * Jalankan: npm run assets   (hanya perlu bila gambar sumber diganti)
  *
  * Dipanggil oleh: pengguna (terminal).
  * Memanggil: sharp.
- * Hasil (di-commit, karena folder referensi/ tidak ikut git):
- *   web/src/assets/brand/logo.png          dari referensi/4.jpeg  (logo cover)
+ * Hasil (di-commit, karena folder data/ tidak ikut git):
+ *   seed/zahroh-husein/publik/logo.png   dari data/files/zahroh-husein/referensi/4.jpeg  (logo cover Husein & Zahroh)
+ * Untuk undangan lain: cukup unggah PNG transparan lewat panel (tab Tema & Berkas).
  *
  * Cara kerja: latar gambar dibuang dengan mengubah selisih terang → transparansi (alpha), lalu warnanya
  * diganti hitam #1E2022 sesuai permintaan klien (tulisan hitam). Kaligrafi "دعوة زفاف" TIDAK dari gambar:
@@ -17,7 +18,8 @@ import sharp from 'sharp';
 import type { Sharp } from 'sharp';
 
 const root = resolve(import.meta.dirname, '..');
-const outDir = resolve(root, 'web', 'src', 'assets', 'brand');
+const outDir = resolve(root, 'seed', 'zahroh-husein', 'publik');
+const refDir = resolve(root, 'data', 'files', 'zahroh-husein', 'referensi');
 mkdirSync(outDir, { recursive: true });
 
 const INK = { r: 30, g: 32, b: 34 };
@@ -49,4 +51,4 @@ async function inkify(input: Sharp, lo: number, hi: number, file: string, width?
 }
 
 // Logo: slate gelap (±98) di atas latar abu terang (±217).
-await inkify(sharp(resolve(root, 'referensi', '4.jpeg')), 120, 200, 'logo.png');
+await inkify(sharp(resolve(refDir, '4.jpeg')), 120, 200, 'logo.png');

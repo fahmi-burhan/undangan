@@ -1,7 +1,7 @@
 /*
  * web/src/styles/main.css — token desain + animasi undangan.
  * Dipanggil oleh: web/src/main.ts dan web/src/admin-main.ts.
- * Memanggil: Tailwind CSS v4, ornamen di web/src/assets/ornaments/.
+ * Memanggil: Tailwind CSS v4. Warna tema ditimpa saat runtime oleh web/src/undangan/art.ts (applyThemeColors).
  *
  * Palet mengikuti catatan klien: putih & cream dominan, teks hitam, biru HANYA untuk bunga.
  * Warna `line` (#9CA0A2) kontrasnya rendah → hanya untuk garis dekoratif, tidak untuk teks.
@@ -17,6 +17,8 @@
   --color-ink: #1e2022;
   --color-ink-soft: #4a4f52;
   --color-backdrop: #e7e2da;
+  --color-haze-warm: #e3d5c6;
+  --color-haze-cool: #cbd5da;
 
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -71,34 +73,8 @@
 
 /* Pita warna solid (padanan pita hijau sage di website referensi, memakai cream milik palet klien). */
 .paper-band {
-  background-color: #e3d5c6;
+  background-color: var(--color-haze-warm);
   background-image: var(--paper-noise);
-}
-
-/*
- * Latar tetap di belakang semua section: cat air + gugus bunga pudar. Karena `fixed`, section
- * bergeser di atasnya → kesan berlapis/parallax seperti referensi, tanpa JavaScript.
- */
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: var(--color-paper) url('../assets/ornaments/backdrop.svg') center / cover no-repeat;
-  pointer-events: none;
-}
-
-/* Bayangan dedaunan yang bergoyang pelan (ciri khas video referensi). */
-.leaf-shadow {
-  position: fixed;
-  inset: -12%;
-  background: url('../assets/ornaments/leaf-shadow.svg') center / 640px auto repeat;
-  opacity: 0.07;
-  pointer-events: none;
-  animation: leaf-sway 14s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes leaf-sway {
-  from { transform: translate3d(-1.5%, 1%, 0) rotate(-1deg); }
-  to { transform: translate3d(1.5%, -1%, 0) rotate(1deg); }
 }
 
 /* Ornamen bunga mengambang halus. */

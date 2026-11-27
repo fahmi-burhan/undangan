@@ -5,7 +5,7 @@
  * Memanggil: server/db.ts (buka database + migration), server/app.ts (rakit Express).
  *
  * Variabel lingkungan (.env) — lihat .env.example:
- *   PORT, HOST, DB_PATH, ADMIN_PASSWORD_HASH, PUBLIC_BASE_URL, IP_SALT, TRUST_PROXY, NODE_ENV
+ *   PORT, HOST, DB_PATH, FILES_DIR, ADMIN_PASSWORD_HASH, PUBLIC_BASE_URL, IP_SALT, TRUST_PROXY, NODE_ENV
  */
 import { resolve } from 'node:path';
 import { openDb } from './db.ts';
@@ -24,6 +24,7 @@ const app = createApp({
   secureCookie: isProd,
   trustProxy: process.env.TRUST_PROXY || false,
   distDir: resolve(import.meta.dirname, '..', 'dist'),
+  filesDir: process.env.FILES_DIR || undefined,
 });
 
 if (!process.env.ADMIN_PASSWORD_HASH) {

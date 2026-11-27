@@ -3,12 +3,14 @@ node_modules/
 dist/
 # Rahasia (hash kata sandi admin, garam IP).
 .env
-# Data tamu & RSVP (pribadi) + cadangan.
+# Data tamu & RSVP (pribadi), berkas undangan (data/files/<slug>/…), cadangan.
 data/
-# Referensi visual (video 133 MB, milik pihak lain) — hanya acuan, bukan bagian proyek.
-referensi/
 # Foto asli resolusi tinggi (bila nanti ada).
 assets-src/
 *.log
 .DS_Store
 Thumbs.db
+
+# Catatan riset & laporan (deep-research), tidak di-commit
+research_notes/
+reports/

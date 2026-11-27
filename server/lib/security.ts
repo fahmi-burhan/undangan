@@ -41,12 +41,12 @@ export function readCookie(req: Request, name: string): string | null {
 }
 
 /** Header keamanan dasar untuk semua respons. */
-export function securityHeaders(_req: Request, res: Response, next: NextFunction) {
+export function securityHeaders(req: Request, res: Response, next: NextFunction) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'DENY');
-  // Undangan bersifat pribadi: minta mesin pencari tidak mengindeks.
-  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  // Undangan & panel bersifat pribadi: minta mesin pencari tidak mengindeks. Hanya landing page (/) yang boleh.
+  if (req.path !== '/' && req.path !== '/index.html') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.setHeader(
     'Content-Security-Policy',
     [

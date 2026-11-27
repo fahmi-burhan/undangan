@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import { makeApp, rsvpBody, ADMIN_PASSWORD } from './helpers.ts';
+import { makeApp, rsvpBody, ADMIN_PASSWORD, R } from './helpers.ts';
 import { csvCell, parseCsv } from '../server/lib/csv.ts';
 
 async function login(app: Parameters<typeof request>[0]) {
@@ -18,19 +18,19 @@ async function login(app: Parameters<typeof request>[0]) {
 
 test('endpoint admin tanpa sesi → 401', async () => {
   const { app } = makeApp();
-  for (const path of ['/api/admin/me', '/api/admin/summary', '/api/admin/rsvps', '/api/admin/guests', '/api/admin/export.csv']) {
+  for (const path of ['/api/admin/me', '/api/admin/invitations/1', '/api/admin/invitations/1/rsvps', '/api/admin/invitations/1/guests', '/api/admin/invitations/1/export.csv']) {
     assert.equal((await request(app).get(path)).status, 401, path);
   }
-  assert.equal((await request(app).patch('/api/admin/rsvps/1').send({ hidden: true })).status, 401);
+  assert.equal((await request(app).patch('/api/admin/invitations/1/rsvps/1').send({ hidden: true })).status, 401);
 });
 
-test('cookie sesi: HttpOnly + SameSite=Strict, hanya untuk /api/admin', async () => {
+test('cookie sesi: HttpOnly + SameSite=Strict, path / (untuk pratinjau undangan draf)', async () => {
   const { app } = makeApp();
   const res = await request(app).post('/api/admin/login').send({ password: ADMIN_PASSWORD });
   const cookie = String(res.headers['set-cookie']);
   assert.match(cookie, /HttpOnly/);
   assert.match(cookie, /SameSite=Strict/);
-  assert.match(cookie, /Path=\/api\/admin/);
+  assert.match(cookie, /Path=\/(;|$)/);
 });
 
 test('salah kata sandi berulang → dikunci sementara (429), lalu terbuka lagi setelah jeda', async () => {
@@ -86,12 +86,12 @@ test('sesi kedaluwarsa setelah 8 jam', async () => {
 
 test('rekap: hadir/tidak/ragu & total orang per sesi', async () => {
   const { app, clock } = makeApp();
-  await request(app).post('/api/rsvp').send(rsvpBody(clock.now, { name: 'A', pax: 2, sessions: ['akad', 'walimah'] }));
-  await request(app).post('/api/rsvp').send(rsvpBody(clock.now, { name: 'B', pax: 1, sessions: ['walimah'] }));
-  await request(app).post('/api/rsvp').send(rsvpBody(clock.now, { name: 'C', attendance: 'ragu', pax: 2, sessions: ['walimah'] }));
-  await request(app).post('/api/rsvp').send(rsvpBody(clock.now, { name: 'D', attendance: 'tidak', pax: 0, sessions: [] }));
+  await request(app).post(R + '/rsvp').send(rsvpBody(clock.now, { name: 'A', pax: 2, sessions: ['akad', 'walimah'] }));
+  await request(app).post(R + '/rsvp').send(rsvpBody(clock.now, { name: 'B', pax: 1, sessions: ['walimah'] }));
+  await request(app).post(R + '/rsvp').send(rsvpBody(clock.now, { name: 'C', attendance: 'ragu', pax: 2, sessions: ['walimah'] }));
+  await request(app).post(R + '/rsvp').send(rsvpBody(clock.now, { name: 'D', attendance: 'tidak', pax: 0, sessions: [] }));
   const agent = await login(app);
-  const s = (await agent.get('/api/admin/summary')).body;
+  const s = (await agent.get('/api/admin/invitations/1')).body.summary;
   assert.deepEqual(s.attendance.hadir, { responses: 2, people: 3 });
   assert.deepEqual(s.attendance.ragu, { responses: 1, people: 2 });
   assert.deepEqual(s.attendance.tidak, { responses: 1, people: 0 });
@@ -104,28 +104,28 @@ test('rekap: hadir/tidak/ragu & total orang per sesi', async () => {
 
 test('admin menyembunyikan ucapan → hilang dari dinding publik', async () => {
   const { app, clock } = makeApp();
-  await request(app).post('/api/rsvp').send(rsvpBody(clock.now, { message: 'Ucapan iseng' }));
+  await request(app).post(R + '/rsvp').send(rsvpBody(clock.now, { message: 'Ucapan iseng' }));
   const agent = await login(app);
-  const [r] = (await agent.get('/api/admin/rsvps')).body.items;
-  assert.equal((await agent.patch(`/api/admin/rsvps/${r.id}`).send({ hidden: true })).status, 200);
-  assert.equal((await request(app).get('/api/wishes')).body.total, 0);
-  assert.equal((await agent.patch('/api/admin/rsvps/9999').send({ hidden: true })).status, 404);
+  const [r] = (await agent.get('/api/admin/invitations/1/rsvps')).body.items;
+  assert.equal((await agent.patch(`/api/admin/invitations/1/rsvps/${r.id}`).send({ hidden: true })).status, 200);
+  assert.equal((await request(app).get(R + '/wishes')).body.total, 0);
+  assert.equal((await agent.patch('/api/admin/invitations/1/rsvps/9999').send({ hidden: true })).status, 404);
 });
 
 test('daftar tamu menyertakan tautan personal berbasis PUBLIC_BASE_URL', async () => {
   const { app, db } = makeApp();
-  db.prepare("INSERT INTO guests (code, name, max_pax) VALUES ('ABCDEF23', 'Ustadz Fulan', 2)").run();
+  db.prepare("INSERT INTO guests (invitation_id, code, name, max_pax) VALUES (1, 'ABCDEF23', 'Ustadz Fulan', 2)").run();
   const agent = await login(app);
-  const [g] = (await agent.get('/api/admin/guests')).body.items;
-  assert.equal(g.link, 'https://undangan.contoh.test/?to=Ustadz%20Fulan&g=ABCDEF23');
+  const [g] = (await agent.get('/api/admin/invitations/1/guests')).body.items;
+  assert.equal(g.link, 'https://undangan.contoh.test/zahroh-husein?to=Ustadz%20Fulan&g=ABCDEF23');
   assert.match(g.whatsappText, /Kepada Yth\. Ustadz Fulan/);
 });
 
 test('ekspor CSV: BOM UTF-8, kolom per sesi, aman dari formula injection', async () => {
   const { app, clock } = makeApp();
-  await request(app).post('/api/rsvp').send(rsvpBody(clock.now, { name: 'Siti', message: '=HYPERLINK("http://x")' }));
+  await request(app).post(R + '/rsvp').send(rsvpBody(clock.now, { name: 'Siti', message: '=HYPERLINK("http://x")' }));
   const agent = await login(app);
-  const res = await agent.get('/api/admin/export.csv').buffer(true).parse((r, cb) => {
+  const res = await agent.get('/api/admin/invitations/1/export.csv').buffer(true).parse((r, cb) => {
     let data = '';
     r.setEncoding('utf8');
     r.on('data', (c: string) => (data += c));

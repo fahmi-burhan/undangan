@@ -19,10 +19,9 @@
     "guests:import": "node --env-file-if-exists=.env scripts/guests-import.ts",
     "guests:links": "node --env-file-if-exists=.env scripts/guest-links.ts",
     "db:backup": "node --env-file-if-exists=.env scripts/db-backup.ts",
-    "ornaments": "node scripts/generate-ornaments.ts",
-    "og:image": "node scripts/og-image.ts",
+    "art": "node scripts/generate-art.ts",
+    "og:landing": "node scripts/og-landing.ts",
     "assets": "node scripts/process-assets.ts",
-    "scenes": "node scripts/generate-scenes.ts",
     "calligraphy": "node scripts/generate-calligraphy.ts"
   },
   "dependencies": {
@@ -34,6 +33,7 @@
     "better-sqlite3": "^13.2.0",
     "express": "^5.3.0",
     "lucide-vue-next": "^1.0.0",
+    "sharp": "^0.35.5",
     "vue": "^3.5.45",
     "zod": "^4.6.7"
   },
@@ -47,7 +47,6 @@
     "@vitejs/plugin-vue": "^6.0.11",
     "concurrently": "^10.0.7",
     "opentype.js": "^2.0.0",
-    "sharp": "^0.35.5",
     "supertest": "^7.3.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",

@@ -2,14 +2,15 @@
  * server/lib/schemas.ts — aturan validasi (Zod) untuk semua input dari luar.
  *
  * Dipanggil oleh: server/routes/public.ts, server/routes/admin.ts.
- * Memanggil: zod, shared/sanitize.ts, config/event.ts.
+ * Memanggil: zod, shared/sanitize.ts.
  *
  * Prinsip: validasi di SERVER adalah satu-satunya yang dipercaya. Validasi di browser hanya
  * untuk kenyamanan tamu; bot bisa mengirim apa pun langsung ke API.
  */
 import { z } from 'zod';
 import { cleanMessage, cleanName, MESSAGE_MAX } from '../../shared/sanitize.ts';
-import { sessionKeys } from '../../config/event.ts';
+import { THEME_IDS } from '../../shared/themes.ts';
+import { isValidSlug } from '../../shared/invitation.ts';
 
 /** Kode tamu: 6–12 huruf besar/angka (format dibuat oleh scripts/guests-import.ts). */
 export const guestCodeSchema = z.string().regex(/^[A-Z0-9]{6,12}$/);
@@ -32,7 +33,8 @@ export const rsvpBodySchema = z
     name: z.string().max(200).transform(cleanName).pipe(z.string().min(1, 'Nama wajib diisi.')),
     attendance: z.enum(['hadir', 'tidak', 'ragu']),
     pax: z.number().int().min(0).max(20),
-    sessions: z.array(z.enum(sessionKeys as [string, ...string[]])).max(sessionKeys.length),
+    // Kunci sesi dicek lagi di route terhadap daftar sesi milik undangan yang dituju.
+    sessions: z.array(z.string().regex(/^[a-z0-9-]{1,30}$/)).max(10),
     message: z
       .string()
       .max(MESSAGE_MAX * 2)
@@ -70,6 +72,64 @@ export const hideBodySchema = z.object({
   hidden: z.boolean(),
 });
 
+/** Ubah pengaturan operasional satu undangan dari panel admin (semua field opsional). */
+export const invitationPatchSchema = z
+  .object({
+    status: z.enum(['aktif', 'draf', 'arsip', 'contoh']),
+    theme: z.enum(THEME_IDS as [string, ...string[]]),
+    // ISO 8601 dengan offset, mis. 2027-01-03T23:59:59+07:00 (dibuat panel dari input tanggal + jam WIB).
+    rsvpCloseAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$/).refine((v) => !Number.isNaN(Date.parse(v))),
+    defaultMaxPax: z.number().int().min(1).max(20),
+    wishesMode: z.enum(['langsung', 'moderasi']),
+  })
+  .partial();
+
+/** Buat undangan baru dari panel. */
+export const createInvitationSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine(isValidSlug, 'Alamat (slug) hanya huruf kecil, angka, dan tanda hubung; 3–60 karakter; bukan kata cadangan.'),
+  groom: z.string().trim().min(1, 'Nama panggilan pria wajib diisi.').max(30),
+  bride: z.string().trim().min(1, 'Nama panggilan wanita wajib diisi.').max(30),
+  theme: z.enum(THEME_IDS as [string, ...string[]]),
+});
+
+/** Kata sandi halaman kelola klien (dibuat admin). */
+export const clientPasswordSchema = z.object({
+  password: z.string().min(8, 'Kata sandi klien minimal 8 karakter.').max(100),
+});
+
+/** Tambah/ubah satu tamu. */
+export const guestBodySchema = z.object({
+  name: z.string().max(200).transform(cleanName).pipe(z.string().min(1, 'Nama tamu wajib diisi.')),
+  maxPax: z.number().int().min(1, 'Kuota minimal 1 orang.').max(20, 'Kuota maksimal 20 orang.'),
+});
+
+/** Impor banyak tamu sekaligus: teks berisi satu tamu per baris, "Nama" atau "Nama,kuota". */
+export const guestImportSchema = z.object({
+  text: z.string().min(1).max(100_000),
+});
+
+/** Pengaturan situs (landing page). Nomor WA: angka saja, diawali kode negara (62…), atau kosong. */
+export const settingsBodySchema = z.object({
+  whatsapp: z
+    .string()
+    .max(30)
+    .transform((v) => v.replace(/[\s+\-()]/g, ''))
+    .transform((v) => (v.startsWith('0') ? `62${v.slice(1)}` : v))
+    .pipe(z.string().regex(/^(|62\d{8,14})$/, 'Nomor WhatsApp tidak valid. Contoh: 6281234567890')),
+  /** Alamat utama situs (tanpa garis miring di akhir). Kosong = kembali ke bawaan. */
+  siteUrl: z
+    .string()
+    .trim()
+    .max(100)
+    .transform((v) => v.replace(/\/+$/, '').toLowerCase())
+    .pipe(z.string().regex(/^(|https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+)$/, 'Alamat situs harus diawali https:// tanpa jalur, mis. https://undangan.sahoor.cloud'))
+    .optional(),
+});
+
 const FIELD_LABELS: Record<string, string> = {
   name: 'Nama',
   attendance: 'Status kehadiran',
@@ -78,7 +138,18 @@ const FIELD_LABELS: Record<string, string> = {
   message: 'Ucapan',
 };
 // Pesan yang kita tulis sendiri (bahasa Indonesia) boleh diteruskan ke tamu apa adanya.
-const OWN_MESSAGES = new Set(['Nama wajib diisi.']);
+const OWN_MESSAGES = new Set([
+  'Nama wajib diisi.',
+  'Nama tamu wajib diisi.',
+  'Kuota minimal 1 orang.',
+  'Kuota maksimal 20 orang.',
+  'Nomor WhatsApp tidak valid. Contoh: 6281234567890',
+  'Alamat (slug) hanya huruf kecil, angka, dan tanda hubung; 3–60 karakter; bukan kata cadangan.',
+  'Nama panggilan pria wajib diisi.',
+  'Nama panggilan wanita wajib diisi.',
+  'Kata sandi klien minimal 8 karakter.',
+  'Alamat situs harus diawali https:// tanpa jalur, mis. https://undangan.sahoor.cloud',
+]);
 
 /** Ubah error Zod menjadi satu pesan ramah. Pesan bawaan Zod (bahasa Inggris, teknis) tidak diteruskan. */
 export function firstMessage(error: z.ZodError): string {

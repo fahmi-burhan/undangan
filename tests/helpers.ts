@@ -4,6 +4,9 @@
  * Memanggil: server/db.ts, server/app.ts, server/lib/auth.ts.
  */
 import { randomUUID } from 'node:crypto';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openDb } from '../server/db.ts';
 import { createApp } from '../server/app.ts';
 import { hashPassword } from '../server/lib/auth.ts';
@@ -11,10 +14,16 @@ import { hashPassword } from '../server/lib/auth.ts';
 export const ADMIN_PASSWORD = 'kata-sandi-uji-123';
 const ADMIN_HASH = hashPassword(ADMIN_PASSWORD);
 
-/** Waktu "sekarang" default di test: 1 Desember 2026 (sebelum tenggat 20 Desember). */
+/** Prefiks API undangan pertama (dibuat migration 002). */
+export const R = '/api/i/zahroh-husein';
+
+/** Waktu "sekarang" default di test: 1 Desember 2026 (RSVP masih dibuka). */
 export const BEFORE_DEADLINE = Date.parse('2026-12-01T10:00:00+07:00');
 
-export function makeApp(start = BEFORE_DEADLINE, dbPath = ':memory:') {
+/** Folder berkas undangan sementara, satu per proses test (berkas seed disalin sekali). */
+export const FILES_DIR = mkdtempSync(join(tmpdir(), 'undangan-files-'));
+
+export function makeApp(start = BEFORE_DEADLINE, dbPath = ':memory:', extra: { distDir?: string; filesDir?: string } = {}) {
   const clock = { now: start };
   const db = openDb(dbPath);
   const app = createApp({
@@ -22,6 +31,8 @@ export function makeApp(start = BEFORE_DEADLINE, dbPath = ':memory:') {
     now: () => clock.now,
     adminPasswordHash: ADMIN_HASH,
     publicBaseUrl: 'https://undangan.contoh.test',
+    filesDir: extra.filesDir ?? FILES_DIR,
+    distDir: extra.distDir,
   });
   return { app, db, clock };
 }

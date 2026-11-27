@@ -1,6 +1,7 @@
 /**
  * scripts/generate-scenes.ts — menggambar adegan & objek ilustrasi undangan (Revisi Client 1) sebagai SVG.
- * Jalankan: npm run scenes   (hasil ke web/src/assets/scenes/)
+ * Jalankan: npm run art   (semua tema)   atau   node scripts/generate-scenes.ts <tema>
+ * Hasil: web/src/assets/themes/<tema>/*.svg
  *
  * Dipanggil oleh: pengguna (terminal), sekali atau saat ingin mengubah bentuk/warna.
  * Memanggil: scripts/lib/art.ts (bunga, daun, sulur), node:fs.
@@ -11,9 +12,11 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { C, WATERCOLOR_FILTER, blossom, f, hydrangea, leaf, pick, prng, rose, svg, vine } from './lib/art.ts';
+import { C, watercolorFilter, usePalette, blossom, f, hydrangea, leaf, pick, prng, rose, svg, vine } from './lib/art.ts';
+import { DEFAULT_THEME } from '../shared/themes.ts';
 
-const OUT = resolve(import.meta.dirname, '..', 'web', 'src', 'assets', 'scenes');
+const THEME = usePalette(process.argv[2] ?? DEFAULT_THEME).id;
+const OUT = resolve(import.meta.dirname, '..', 'web', 'src', 'assets', 'themes', THEME);
 mkdirSync(OUT, { recursive: true });
 const write = (name: string, content: string) => writeFileSync(resolve(OUT, name), content);
 
@@ -139,7 +142,7 @@ const plain = (w: number, h: number, body: string, defs = '') =>
 //       bertumpuk saling mengait di atasnya ─────
 {
   const defs =
-    WATERCOLOR_FILTER +
+    watercolorFilter() +
     `<linearGradient id="goldA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3E2B3"/><stop offset=".4" stop-color="#C9A45E"/><stop offset=".75" stop-color="#E7CF91"/><stop offset="1" stop-color="#B58C45"/></linearGradient>
      <linearGradient id="goldB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E8BF"/><stop offset=".5" stop-color="#C39B52"/><stop offset="1" stop-color="#E9D399"/></linearGradient>
      <radialGradient id="rs" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1E2022" stop-opacity=".28"/><stop offset="1" stop-color="#1E2022" stop-opacity="0"/></radialGradient>

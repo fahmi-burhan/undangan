@@ -1,13 +1,18 @@
 <!--
-  web/src/admin/LoginView.vue — form masuk admin (kata sandi saja).
-  Dipanggil oleh: AdminApp.vue.  Memanggil: api.ts (POST /api/admin/login).
+  web/src/admin/LoginView.vue — form masuk dengan kata sandi saja (panel admin utama & halaman kelola klien).
+  Dipanggil oleh: AdminApp.vue, kelola/ClientApp.vue.  Memanggil: api.ts (POST <endpoint>).
   Penguncian setelah salah berulang ditangani server; di sini hanya menampilkan pesannya.
 -->
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Eye, EyeOff } from 'lucide-vue-next';
-import { api, ApiError } from '../composables/api.ts';
+import { api, ApiError } from '../lib/api.ts';
 
+const props = withDefaults(defineProps<{ endpoint?: string; title?: string; subtitle?: string }>(), {
+  endpoint: '/api/admin/login',
+  title: 'Panel Admin',
+  subtitle: 'Kelola undangan, tamu, dan konfirmasi kehadiran.',
+});
 const emit = defineEmits<{ success: [] }>();
 const password = ref('');
 const show = ref(false);
@@ -19,7 +24,7 @@ async function submit() {
   busy.value = true;
   error.value = '';
   try {
-    await api('/api/admin/login', { method: 'POST', json: { password: password.value } });
+    await api(props.endpoint, { method: 'POST', json: { password: password.value } });
     password.value = '';
     emit('success');
   } catch (e) {
@@ -33,8 +38,8 @@ async function submit() {
 <template>
   <main class="grid min-h-svh place-items-center px-4">
     <form class="w-full max-w-sm rounded-2xl border border-line/60 bg-white p-7 shadow-sm" @submit.prevent="submit">
-      <h1 class="font-display text-2xl font-bold">Panel Admin</h1>
-      <p class="mt-1 text-sm text-ink-soft">Rekap konfirmasi kehadiran tamu.</p>
+      <h1 class="font-display text-2xl font-bold">{{ title }}</h1>
+      <p class="mt-1 text-sm text-ink-soft">{{ subtitle }}</p>
 
       <label for="admin-pass" class="mt-6 mb-1.5 block text-sm font-bold">Kata sandi</label>
       <div class="relative">

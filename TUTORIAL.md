@@ -6,290 +6,168 @@ Panduan langkah demi langkah (Windows + VPS). Ringkasan proyek ada di [README.md
 
 ## 1. Menjalankan di Windows (lokal)
 
-Butuh **Node.js 24** atau lebih baru. Cek versinya dengan `node -v`. Semua perintah di bawah dijalankan di **PowerShell**, dari folder proyek.
+Butuh **Node.js 24** atau lebih baru (`node -v`). Semua perintah dijalankan di **PowerShell**, dari folder proyek.
 
-1. Pasang dependensi:
-   ```powershell
-   npm install
-   ```
-2. Buat berkas pengaturan:
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-3. Buat kata sandi admin. Script ini mengisi `ADMIN_PASSWORD_HASH` dan `IP_SALT` di `.env`:
-   ```powershell
-   npm run admin:password
-   ```
-4. Jalankan mode pengembangan (API di port 3000, tampilan di port 5173, reload otomatis):
-   ```powershell
-   npm run dev
-   ```
-5. Buka `http://localhost:5173/?to=Nama%20Tamu`. Panel admin ada di `http://localhost:5173/admin.html`.
+1. Pasang dependensi: `npm install`
+2. Buat berkas pengaturan: `Copy-Item .env.example .env`
+3. Buat kata sandi admin (mengisi `ADMIN_PASSWORD_HASH` dan `IP_SALT` di `.env`): `npm run admin:password`
+4. Jalankan mode pengembangan (API + tampilan, reload otomatis): `npm run dev`
+5. Buka di browser:
+   - Landing page: `http://localhost:5173/`
+   - Undangan: `http://localhost:5173/zahroh-husein?to=Nama%20Tamu`
+   - Undangan contoh per tema: `http://localhost:5173/contoh?tema=sage` (hydrangea, sage, rose, champagne, lilac)
+   - Panel admin: `http://localhost:5173/admin`
+   - Halaman kelola klien: `http://localhost:5173/zahroh-husein/admin`
 
-Di mode dev, Vite meneruskan `/api` ke port yang tertulis di `PORT` pada `.env`. Bila Anda mengganti `PORT`, hentikan `npm run dev` (Ctrl+C) lalu jalankan lagi.
+Saat pertama jalan, undangan bawaan di folder `seed/` (Husein & Zahroh, contoh) otomatis dimasukkan ke database beserta berkasnya.
 
-**Uji dari ponsel di Wi-Fi yang sama:**
-1. Lihat IP komputer dengan `ipconfig` (baris "IPv4 Address").
-2. Di ponsel, buka `http://IP-KOMPUTER:5173`.
-3. Bila tidak bisa dibuka, izinkan Node.js di Windows Firewall.
+**Uji dari ponsel di Wi-Fi yang sama:** lihat IP komputer dengan `ipconfig`, lalu buka `http://IP-KOMPUTER:5173` di ponsel.
 
-**Mode produksi lokal** (sama seperti di VPS):
-```powershell
-npm run build
-npm start
-```
-Lalu buka `http://localhost:3000` dan `http://localhost:3000/admin`.
+**Mode produksi lokal:** `npm run build` lalu `npm start`, buka `http://localhost:<PORT>`.
 
-**Test otomatis** (29 skenario: validasi, spam, tenggat, kuota, idempotensi, admin, CSV):
-```powershell
-npm test
-```
+**Test otomatis:** `npm test`
 
 ---
 
-## 2. Mengubah data acara
+## 2. Cara kerja platform
 
-**Semua** teks dan data acara ada di satu berkas, [config/event.ts](config/event.ts). Komponen tidak perlu disentuh.
+| Bagian | Disimpan di | Diubah lewat |
+|---|---|---|
+| Konten undangan (nama, jadwal, tempat, ayat, adab, rekening, pilihan logo/musik) | Database (`invitations.content`) | Panel → undangan → **Konten** |
+| Tema, status, tutup RSVP, kuota, mode ucapan, akses klien | Database | Panel → **Tema & Berkas**, **Pengaturan** |
+| Logo, musik, foto, gambar pratinjau | `FILES_DIR/<slug>/publik/` | Panel → **Tema & Berkas** |
+| Referensi dari klien (foto, video, catatan revisi) | `FILES_DIR/<slug>/referensi/` (pribadi) | Panel → **Tema & Berkas** |
+| Tamu, RSVP, ucapan | Database | Panel admin atau halaman kelola klien |
+| Tampilan tema (layout, animasi, ornamen) | Kode (`web/src/undangan/`, `web/src/assets/themes/`) | Pengembang |
 
-| Yang diubah | Field |
+`FILES_DIR` default `data/files`. Contoh: referensi Husein & Zahroh ada di `data/files/zahroh-husein/referensi/` (termasuk `REFERENSI.md` berisi catatan revisi klien).
+
+| Status | Arti |
 |---|---|
-| Nama, orang tua | `couple` |
-| Tanggal & jam sesi | `sessions[].start` (format `2026-12-27T07:00:00+07:00`) |
-| Lokasi & tautan peta | `venue` (`embedUrl` diisi bila ingin peta tersemat) |
-| Ayat, salam & kalimat undangan, adab | `verse`, `opening`, `etiquette` |
-| Tenggat RSVP & batas orang | `rsvp.deadline`, `rsvp.defaultMaxPax`, `rsvp.contact` |
-| Mode dinding ucapan | `wishes.mode` (`'langsung'` atau `'moderasi'`) |
-| Teks pratinjau WhatsApp | `og` |
-| Rekening wedding gift | `gift.bankAccounts` (isi `gift: null` untuk menyembunyikan bagiannya) |
-| Pengisi tausiyah (nama kedua masih "Fulan") | `speakers.names` |
-| Teks Infishal Tamm | `notice` |
-
-Setelah mengubah nama, tanggal, atau lokasi, buat ulang gambar pratinjau lalu build:
-```powershell
-npm run og:image
-npm run build
-```
-
-### Musik latar
-Musik sudah aktif: berkas `web/public/music/musik.m4a` (dari klien), mulai otomatis saat tamu menekan "Buka Undangan", berulang, dengan tombol jeda/putar di pojok kiri bawah.
-Untuk mengganti lagu, timpa berkas itu (format `.m4a`/`.mp3`, usahakan di bawah 4 MB) atau ubah `music.src` di `config/event.ts`. Untuk mematikan musik, ubah `music` menjadi `null`. Catat sumber dan lisensinya di [ATTRIBUTION.md](ATTRIBUTION.md).
-
-### Mengubah warna/bentuk ilustrasi
-Ornamen bunga dan sulur digambar oleh [scripts/generate-ornaments.ts](scripts/generate-ornaments.ts), sedangkan masjid, lampion, cincin, dan pita motif oleh [scripts/generate-scenes.ts](scripts/generate-scenes.ts). Palet ada di [scripts/lib/art.ts](scripts/lib/art.ts) dan token di [web/src/styles/main.css](web/src/styles/main.css). Setelah mengubah:
-```powershell
-npm run ornaments
-npm run scenes
-```
-Logo dibuat dari `referensi/4.jpeg` (jalankan `npm run assets` bila gambarnya diganti). Kaligrafi "دعوة زفاف" dibuat dengan kode (`npm run calligraphy`, silakan ubah ukuran/gaya di `scripts/generate-calligraphy.ts`).
+| **Aktif** | Bisa dibuka tamu, RSVP tersimpan |
+| **Draf** | Tertutup untuk publik (404); admin & klien yang sedang login tetap bisa membuka (pratinjau) |
+| **Arsip** | Acara selesai, tautan tidak bisa dibuka lagi; data tetap tersimpan |
+| **Contoh** | Untuk calon pembeli: bisa dibuka publik, `?tema=` boleh dipakai, RSVP **tidak disimpan** |
 
 ---
 
-## 3. Daftar tamu & tautan personal
+## 3. Membuat undangan klien baru
 
-Tautan personal (`?to=Nama&g=KODE`) melakukan tiga hal:
+1. Panel admin → **Undangan baru**: isi nama panggilan pria & wanita, alamat (otomatis `nama-wanita-nama-pria`), dan tema.
+2. Undangan dibuat berstatus **Draf** dengan teks contoh. Buka tab **Tema & Berkas**:
+   - unggah logo (PNG transparan) dan musik (MP3/M4A) ke folder publik;
+   - unggah bahan dari klien ke folder **referensi**;
+   - coba tema lain lewat tombol **Pratinjau**.
+3. Tab **Konten**: isi semua teks, pilih logo & musik dari berkas yang diunggah, simpan. Kesalahan isian ditampilkan di atas form.
+4. **Tema & Berkas → Buat gambar** pratinjau WhatsApp (ulangi bila nama/tanggal/tema berubah).
+5. Periksa undangan (tombol **Buka**), lalu **Pengaturan → Status: Aktif**.
+6. **Pengaturan → Akses klien**: buat kata sandi, lalu **Salin pesan untuk klien** dan kirim ke klien.
+
+---
+
+## 4. Tema
+
+Lima tema ada di [shared/themes.ts](shared/themes.ts) (warna bunga, krem, daun, dan nada latar). Gambar ornamen tiap tema dibuat kode:
+```powershell
+npm run art
+```
+Hasil: `web/src/assets/themes/<tema>/*.svg`. Menambah tema: tambahkan entri di `shared/themes.ts`, jalankan `npm run art`, ambil tangkapan layar `/contoh?tema=<id>` untuk landing (lihat bagian 8), build.
+
+Bentuk ornamen ada di [scripts/lib/art.ts](scripts/lib/art.ts), [scripts/generate-ornaments.ts](scripts/generate-ornaments.ts), dan [scripts/generate-scenes.ts](scripts/generate-scenes.ts). Kaligrafi "دعوة زفاف": `npm run calligraphy`.
+
+---
+
+## 5. Daftar tamu & tautan personal
+
+Tautan personal `https://domain/<slug>?to=Nama&g=KODE`:
 - `to` menampilkan nama tamu di sampul;
-- `g` adalah **kode tamu** unik: server memakainya untuk membatasi jumlah orang sesuai kuota tamu itu, dan agar RSVP ulang memperbarui jawaban lama, bukan menambah baris baru.
+- `g` adalah **kode tamu** unik per undangan: server memakainya untuk kuota orang tamu itu, dan agar RSVP ulang memperbarui jawaban lama.
 
-1. Isi `data\guests.csv` di Excel (templat sudah ada, hanya berisi judul kolom `nama,maks_orang`). Nama harus unik; bila ada dua nama sama, bedakan, misalnya "Ahmad (Kantor)".
-2. Masukkan ke database. Perintah ini aman diulang: tamu lama hanya diperbarui kuotanya dan kodenya tetap.
-   ```powershell
-   npm run guests:import
-   ```
-3. Pastikan `PUBLIC_BASE_URL` di `.env` sudah berisi domain asli, lalu buat berkas tautan:
-   ```powershell
-   npm run guests:links
-   ```
-4. Buka `data\guest-links.csv`. Isinya tautan dan pesan WhatsApp siap tempel untuk setiap tamu.
+Di panel admin atau halaman kelola klien → tab **Tamu**:
+- **Tambah tamu:** nama + kuota orang.
+- **Tambah banyak sekaligus:** tempel daftar, satu tamu per baris (`Nama` atau `Nama,kuota`; nama berkoma diberi tanda kutip, mis. `"Bu Ani, S.Pd.",2`). Aman diulang.
+- Tiap tamu punya tombol **Salin tautan**, **Salin pesan**, dan **WhatsApp**.
 
-Tautan tamu juga tersedia di panel admin, tab **Daftar Tamu**, lengkap dengan tombol salin dan "Buka di WhatsApp".
-
-**Di VPS:** data tamu ada di database server, jadi impor dijalankan di sana:
-```powershell
-scp data\guests.csv advan@sahoor.cloud:/home/advan/apps/wedding/data/
-ssh advan@sahoor.cloud "cd ~/apps/wedding && npm run guests:import && npm run guests:links"
-```
-Lalu salin tautannya dari panel admin (`/admin`, tab Daftar Tamu) atau unduh `data/guest-links.csv`.
-
-Tamu tanpa tautan personal tetap bisa RSVP dengan batas `rsvp.defaultMaxPax` (saat ini 2 orang). Untuk sapaan saja tanpa kuota, tautannya cukup `https://domain/?to=Nama%20Tamu`.
+Tamu tanpa tautan personal tetap bisa RSVP dengan kuota default undangan (Pengaturan).
 
 ---
 
-## 4. Panel admin & ekspor CSV
+## 6. Halaman kelola klien (`/<slug>/admin`)
 
-- **Alamat:** `https://domain-anda/admin`
-- **Tab Rekap:** jumlah Hadir, Belum pasti, dan Tidak hadir, perkiraan orang per sesi (pasti dan belum pasti), tamu berkode yang sudah menjawab, dan jumlah spam yang ditolak.
-- **Tab RSVP:** semua jawaban beserta pencarian. Tombol **Sembunyikan** menurunkan ucapan dari dinding publik.
-- **Unduh CSV:** berkas UTF-8 yang langsung terbaca rapi di Excel.
-- **Keamanan:**
-  - Kata sandi disimpan sebagai hash scrypt.
-  - Sesi berlaku 8 jam, dengan cookie HttpOnly dan SameSite=Strict.
-  - Setelah 5 kali salah, login dikunci 1, 2, 4 … menit (maksimal 60).
-- **Ganti kata sandi:** jalankan `npm run admin:password`, lalu restart server.
+- Klien masuk dengan kata sandi yang dibuat admin (Pengaturan → Akses klien).
+- Isi: **Rekap** (hadir/belum pasti/tidak, orang per sesi), **RSVP & Ucapan** (cari, sembunyikan/tampilkan, hapus), **Tamu** (tambah/impor/ubah/hapus, tautan & pesan WhatsApp), unduh **CSV**.
+- Klien tidak bisa mengubah konten, tema, berkas, status, atau tanggal tutup RSVP.
+- Mengganti/mencabut kata sandi mengeluarkan klien dari semua perangkat.
 
 ---
 
-## 5. Deploy ke VPS (dari GitHub)
+## 7. Panel admin utama (`/admin`)
 
-### 5A. VPS sahoor.cloud (aaPanel + pm2) — cara yang dipakai saat ini
-
-- **Lokasi aplikasi:** `/home/advan/apps/wedding`. Sengaja di luar `/www/wwwroot`, supaya Nginx tidak mungkin menyajikan `.env` atau database.
-- **Proses:** pm2 dengan nama `wedding`, dikonfigurasi di [deploy/ecosystem.config.cjs](deploy/ecosystem.config.cjs). Aplikasi mendengarkan di `127.0.0.1:4234`.
-- **Panel:** aaPanel → situs `wedding.sahoor.cloud` → Reverse proxy ke `http://127.0.0.1:4234`, SSL Let's Encrypt, Force HTTPS.
-
-Masuk ke server dari PowerShell:
-```powershell
-ssh advan@sahoor.cloud
-```
-
-Perintah berikut dijalankan di VPS.
-
-**Memperbarui setelah ada commit baru:**
-```bash
-cd ~/apps/wedding && git pull && npm ci && npm run build && pm2 restart wedding
-```
-
-**Melihat log dan status:**
-```bash
-pm2 logs wedding
-pm2 ls
-```
-
-**Mengganti kata sandi admin:**
-```bash
-cd ~/apps/wedding && npm run admin:password && pm2 restart wedding
-```
-
-### 5B. VPS lain tanpa panel (systemd + Nginx)
-
-Panduan ini untuk VPS Ubuntu/Debian. Perintah di VPS dijalankan lewat SSH (bash). Sambungkan dari Windows dengan:
-```powershell
-ssh user@ip-vps
-```
-
-### Pertama kali
-1. Pasang Node.js 24, git, Nginx, dan certbot. Lihat panduan resmi di nodejs.org untuk Node.js. Contoh di Ubuntu:
-   ```bash
-   sudo apt update && sudo apt install -y git nginx certbot python3-certbot-nginx
-   ```
-2. Buat user khusus aplikasi lalu masuk sebagai user itu:
-   ```bash
-   sudo adduser --disabled-password undangan && sudo -iu undangan
-   ```
-3. Ambil kode:
-   ```bash
-   git clone https://github.com/fahmi-burhan/wedding.git app && cd app
-   ```
-4. Pasang dependensi. Termasuk devDependencies, karena Vite dibutuhkan untuk build.
-   ```bash
-   npm ci
-   ```
-5. Buat `.env`:
-   ```bash
-   cp .env.example .env && nano .env
-   ```
-   Isi nilai berikut:
-   ```
-   HOST=127.0.0.1
-   PUBLIC_BASE_URL=https://undangan.domainanda.id
-   TRUST_PROXY=loopback
-   NODE_ENV=production
-   ```
-6. Buat kata sandi admin:
-   ```bash
-   npm run admin:password
-   ```
-7. Build tampilan. `PUBLIC_BASE_URL` dibaca saat build untuk meta pratinjau WhatsApp.
-   ```bash
-   npm run build
-   ```
-8. Kembali ke user sudo (`exit`), lalu pasang service. Sesuaikan path bila perlu.
-   ```bash
-   sudo cp /home/undangan/app/deploy/undangan.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now undangan
-   ```
-9. Pasang Nginx. Ganti domain di berkasnya terlebih dahulu.
-   ```bash
-   sudo cp /home/undangan/app/deploy/nginx-undangan.conf /etc/nginx/sites-available/undangan && sudo ln -s /etc/nginx/sites-available/undangan /etc/nginx/sites-enabled/ && sudo nginx -t && sudo systemctl reload nginx
-   ```
-10. Aktifkan HTTPS:
-    ```bash
-    sudo certbot --nginx -d undangan.domainanda.id
-    ```
-11. Jadwalkan backup database harian jam 03.00:
-    ```bash
-    sudo -iu undangan crontab -e
-    ```
-    Lalu tambahkan baris:
-    ```
-    0 3 * * * cd /home/undangan/app && /usr/bin/node --env-file=.env scripts/db-backup.ts
-    ```
-12. Daftar tamu: unggah `data/guests.csv` dari Windows (berkas ini tidak ikut git karena berisi data pribadi):
-    ```powershell
-    scp data\guests.csv user@ip-vps:/home/undangan/app/data/
-    ```
-    Lalu jalankan `npm run guests:import` di VPS.
-
-### Memperbarui (setelah ada commit baru)
-```bash
-sudo -iu undangan bash -c "cd app && git pull && npm ci && npm run build" && sudo systemctl restart undangan
-```
-Database (`data/wedding.db`) tidak tersentuh oleh `git pull`.
-
-### Catatan
-- Folder `data/` (database, daftar tamu, backup) dan `.env` tidak pernah masuk git.
-- better-sqlite3 13 sudah membawa binary siap pakai untuk linux-x64 dan arm64, jadi tidak perlu kompilasi di VPS.
-- **Mengunduh backup ke Windows:**
-  ```powershell
-  scp -r user@ip-vps:/home/undangan/app/data/backups .\backup-vps
-  ```
-- Status server: `sudo systemctl status undangan`. Log: `sudo journalctl -u undangan -f`.
+- **Undangan:** daftar semua undangan + tombol **Undangan baru**.
+- **Per undangan:** Rekap, RSVP & Ucapan, Tamu, Konten, Tema & Berkas, Pengaturan, tombol **CSV** dan **Buka**.
+- **Pengaturan situs:** nomor WhatsApp admin untuk tombol "Hubungi Admin" di landing page (boleh 08… atau 628…).
+- **Keamanan:** hash scrypt; sesi 8 jam (cookie HttpOnly + SameSite=Strict + Secure di produksi); setelah 5 kali salah login dikunci 1, 2, 4 … menit (maks 60); permintaan dari situs lain ditolak.
+- **Ganti kata sandi admin:** `npm run admin:password` di server, lalu restart aplikasi.
 
 ---
 
-## 6. Checklist sebelum undangan disebar
+## 8. Landing page
 
-- [ ] **Data acara:** setiap baris `config/event.ts` cocok dengan video undangan resmi (nama, orang tua, tanggal, jam, lokasi, pengisi tausiyah).
-- [ ] **Ejaan nama:** "Husein" (panggilan) vs "Achmad Hosein Suwandi" (nama lengkap) sudah dikonfirmasi benar. Gelar dan "(Almh)" tepat.
-- [ ] **Teks sakral:** ayat QS. Ar-Rum: 21 dan doa HR. Abu Dawud no. 2130, termasuk teks Arab berharakat, sudah diperiksa ulang oleh orang yang paham.
-- [ ] **Peta:** tombol "Buka Google Maps" membuka Masjid Raya Al-Muttaqin yang benar.
-- [ ] **Tenggat:** `rsvp.deadline` = Ahad, 20 Desember 2026 · 23.59 WIB. Batas orang per tamu sesuai.
-- [ ] **Uji RSVP dari ponsel:** kirim satu RSVP lewat tautan WhatsApp sungguhan (Android dan iPhone), cek muncul di admin, ubah jawaban, lalu hapus/sembunyikan data uji.
-- [ ] **Pratinjau WhatsApp:** kirim tautan ke diri sendiri. Judul, deskripsi, dan gambar harus muncul. Bila gambar tidak tampil, cek `https://domain/og-image.jpg` bisa dibuka dan `PUBLIC_BASE_URL` benar saat `npm run build`.
-- [ ] **Panel admin:** bisa login di `/admin`, rekap benar, CSV terbuka rapi di Excel. Kata sandi kuat dan hanya diketahui penyelenggara.
-- [ ] **HTTPS aktif** (gembok di browser) dan `NODE_ENV=production` di `.env`.
-- [ ] **Cadangan data:** cron backup berjalan (cek isi `data/backups/` keesokan harinya).
-- [ ] **Data uji dibersihkan:** hapus RSVP uji sebelum disebar. Cara paling sederhana sebelum tamu mulai mengisi:
-  ```bash
-  sudo systemctl stop undangan && rm data/wedding.db* && sudo systemctl start undangan
-  ```
-  Lalu jalankan `npm run guests:import` lagi.
+- Teks, keunggulan, langkah, **3 paket & harga** (Rp49rb / Rp99rb / Rp199rb), add-on, dan FAQ: [config/landing.ts](config/landing.ts). Nama merek sementara "Undangan" → ubah `brand`.
+- Katalog tema mengambil data [shared/themes.ts](shared/themes.ts) + gambar `web/src/assets/landing/tema-<id>.webp`.
+- Foto Pexels (lihat ATTRIBUTION.md) dan tangkapan layar undangan ada di `web/src/assets/landing/`.
+- Membuat ulang tangkapan layar: buka undangan di DevTools mode ponsel (390×844, skala 2×), simpan sebagai WebP lebar ±500 px dengan nama yang sama (`layar-sampul`, `layar-pembuka`, `layar-mempelai`, `layar-acara`, `layar-adab`, `layar-rsvp`, `tema-<id>`).
+- Gambar pratinjau tautan landing: `npm run og:landing`.
 
 ---
 
-## 7. Jika ada masalah
+## 9. Deploy ke VPS
+
+Alurnya: **commit → push ke GitHub `main` → VPS menarik dari GitHub**.
+
+### 9A. VPS yang dipakai saat ini (Caddy + pm2 + skrip deploy)
+Detail host disimpan di catatan lokal yang tidak di-commit. Setelah push: `ssh <user-aplikasi>@<server> deploy-app wedding`.
+Migrasi database berjalan otomatis saat aplikasi start; undangan bawaan dari `seed/` diisi bila kontennya masih kosong (konten yang sudah diubah di panel tidak ditimpa).
+
+**Sekali saja untuk versi platform ini:**
+1. `.env` aplikasi: `PUBLIC_BASE_URL=https://undangan.<domain>` dan `FILES_DIR=` folder di luar kode yang ikut dicadangkan (mis. folder berkas aplikasi di server).
+2. Caddyfile (root): blok `undangan.<domain>` → `reverse_proxy 127.0.0.1:<PORT>`; blok domain lama → `redir https://undangan.<domain>{uri} permanent`; `systemctl reload caddy`.
+3. Deploy (build ulang agar meta pratinjau ikut domain baru), lalu di panel: isi nomor WhatsApp, buat gambar pratinjau, buat akses klien.
+
+### 9B. VPS baru tanpa panel (systemd + reverse proxy)
+1. Pasang Node.js 24, git, dan reverse proxy (Caddy atau Nginx + certbot).
+2. Buat user khusus aplikasi, `git clone` repo, `npm ci`.
+3. `cp .env.example .env`, isi: `HOST=127.0.0.1`, `PUBLIC_BASE_URL=https://domain-anda`, `TRUST_PROXY=loopback`, `NODE_ENV=production`, `DB_PATH=` dan `FILES_DIR=` (di luar folder kode).
+4. `npm run admin:password`, lalu `npm run build`.
+5. Jalankan dengan systemd ([deploy/undangan.service](deploy/undangan.service)) atau pm2 ([deploy/ecosystem.config.cjs](deploy/ecosystem.config.cjs)).
+6. Reverse proxy ke `127.0.0.1:<PORT>` dengan HTTPS. Contoh Nginx: [deploy/nginx-undangan.conf](deploy/nginx-undangan.conf) (naikkan `client_max_body_size` ke 200m untuk unggahan referensi).
+7. Cadangkan database **dan** `FILES_DIR` setiap hari.
+
+Catatan: `data/` dan `.env` tidak pernah masuk git. better-sqlite3 dan sharp membawa binary siap pakai untuk linux-x64/arm64.
+
+---
+
+## 10. Checklist sebelum undangan disebar
+
+- [ ] **Konten:** cocok dengan data dari klien (nama, orang tua, tanggal, jam, lokasi, pengisi tausiyah).
+- [ ] **Teks sakral:** ayat & teks Arab sudah diperiksa ulang oleh orang yang paham.
+- [ ] **Peta:** tombol "Buka Google Maps" membuka lokasi yang benar.
+- [ ] **Berkas:** logo & musik tampil/berbunyi; gambar pratinjau dibuat.
+- [ ] **Pengaturan:** status **Aktif**, tanggal tutup RSVP & kuota sesuai, akses klien dibuat.
+- [ ] **Uji RSVP dari ponsel** (Android & iPhone) lewat tautan WhatsApp sungguhan, lalu **hapus RSVP uji**.
+- [ ] **Pratinjau WhatsApp:** kirim tautan ke diri sendiri; judul, deskripsi, dan gambar harus muncul.
+- [ ] **HTTPS aktif** dan `NODE_ENV=production`; **backup** database & berkas berjalan.
+
+---
+
+## 11. Jika ada masalah
 
 | Gejala | Penyebab umum | Solusi |
 |---|---|---|
-| RSVP gagal / "Server sedang bermasalah", ucapan tidak muncul, admin tidak bisa login (mode dev) | Server API belum jalan, atau `PORT` di `.env` diubah saat `npm run dev` masih berjalan | Hentikan lalu jalankan ulang `npm run dev`. Pastikan terminal menampilkan `[server] berjalan di ...` |
-| "Mohon tunggu beberapa detik" saat kirim RSVP | Form dikirim < 3 detik setelah tampil (aturan anti-bot) | Tunggu sebentar lalu tekan Kirim lagi |
-| Pratinjau WhatsApp tanpa gambar | `PUBLIC_BASE_URL` kosong/salah saat `npm run build`, atau masih `http://` | Isi dengan `https://domain-anda`, build ulang, restart |
-| Cookie admin tidak tersimpan di VPS | `NODE_ENV=production` tetapi situs belum HTTPS | Aktifkan HTTPS (certbot) terlebih dahulu |
-
-Cek isi database dengan cepat (PowerShell, di folder proyek):
-```powershell
-node -e "const D=require('better-sqlite3');const d=new D('data/wedding.db',{readonly:true});console.log(d.prepare('select name,attendance,pax from rsvps').all())"
-```
-
----
-
-## 8. Struktur folder
-
-```
-config/event.ts        satu-satunya sumber data acara
-shared/                fungsi dipakai server & browser (pembersih nama, format tanggal WIB)
-server/                Express: app.ts, routes/ (public, admin), lib/ (validasi, auth, csv, rate limit), migrations/
-web/                   Vue: index.html (undangan), admin.html (panel), src/sections/, src/components/, src/admin/
-scripts/               admin-password, guests-import, guest-links, db-backup, generate-ornaments, generate-scenes, generate-calligraphy, process-assets, og-image
-tests/                 node:test + supertest
-deploy/                contoh systemd & Nginx
-data/                  (tidak di git) wedding.db, guests.csv, guest-links.csv, backups/
-```
+| Undangan di mode dev menampilkan "server API belum jalan" | API belum hidup atau `PORT` diubah saat `npm run dev` berjalan | Jalankan ulang `npm run dev` |
+| `/<slug>` "Undangan tidak ditemukan" | Undangan berstatus Draf/Arsip, atau slug salah | Ubah status di panel (admin/klien yang login tetap bisa pratinjau) |
+| Simpan konten gagal "Berkas belum diunggah" | Logo/musik yang dipilih tidak ada di folder publik | Unggah dulu di Tema & Berkas |
+| "Mohon tunggu beberapa detik" saat kirim RSVP | Form dikirim < 3 detik setelah tampil (anti-bot) | Tunggu sebentar lalu kirim lagi |
+| Pratinjau WhatsApp tanpa gambar | Gambar pratinjau belum dibuat / `PUBLIC_BASE_URL` salah | Tema & Berkas → Buat gambar; cek `.env` |
+| Klien tidak bisa masuk "Akses kelola belum dibuat" | Kata sandi klien belum dibuat | Panel → Pengaturan → Akses klien |
+| Unggah berkas besar gagal di VPS | Batas ukuran reverse proxy | Naikkan batas body (Nginx `client_max_body_size`) |

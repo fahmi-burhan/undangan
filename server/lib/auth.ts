@@ -73,19 +73,49 @@ export function destroySession(db: DB, token: string | null): void {
   if (token) db.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').run(sha256(token));
 }
 
+/** true bila request membawa cookie sesi admin yang valid & belum kedaluwarsa. */
+export function isAdminRequest(db: DB, req: Request, now: number): boolean {
+  const token = readCookie(req, SESSION_COOKIE);
+  const row = token
+    ? (db.prepare('SELECT expires_at FROM admin_sessions WHERE token_hash = ?').get(sha256(token)) as
+        | { expires_at: number }
+        | undefined)
+    : undefined;
+  return !!row && row.expires_at > now;
+}
+
 /** Middleware: lanjut hanya bila cookie sesi valid & belum kedaluwarsa. */
 export function requireAdmin(db: DB, now: () => number) {
   return function requireAdminMiddleware(req: Request, res: Response, next: NextFunction) {
-    const token = readCookie(req, SESSION_COOKIE);
-    const row = token
-      ? (db.prepare('SELECT expires_at FROM admin_sessions WHERE token_hash = ?').get(sha256(token)) as
-          | { expires_at: number }
-          | undefined)
-      : undefined;
-    if (!row || row.expires_at <= now()) {
+    if (!isAdminRequest(db, req, now())) {
       res.status(401).json({ ok: false, error: 'Sesi berakhir. Silakan masuk lagi.' });
       return;
     }
     next();
   };
+}
+
+// ── Sesi KLIEN (halaman kelola /<slug>/admin) ────────────────────────────────────────────
+// Terpisah dari sesi admin: cookie lain, tabel lain, dan terikat ke SATU undangan.
+export const CLIENT_COOKIE = 'kelola_sid';
+
+export function createClientSession(db: DB, invitationId: number, now: number): string {
+  const token = randomBytes(32).toString('base64url');
+  db.prepare('DELETE FROM client_sessions WHERE expires_at <= ?').run(now);
+  db.prepare('INSERT INTO client_sessions (token_hash, invitation_id, expires_at) VALUES (?, ?, ?)').run(sha256(token), invitationId, now + SESSION_TTL_MS);
+  return token;
+}
+
+export function destroyClientSession(db: DB, token: string | null): void {
+  if (token) db.prepare('DELETE FROM client_sessions WHERE token_hash = ?').run(sha256(token));
+}
+
+/** ID undangan milik sesi klien di request ini (null bila tidak login / kedaluwarsa). */
+export function clientInvitationId(db: DB, req: Request, now: number): number | null {
+  const token = readCookie(req, CLIENT_COOKIE);
+  if (!token) return null;
+  const row = db.prepare('SELECT invitation_id, expires_at FROM client_sessions WHERE token_hash = ?').get(sha256(token)) as
+    | { invitation_id: number; expires_at: number }
+    | undefined;
+  return row && row.expires_at > now ? row.invitation_id : null;
 }

@@ -1,0 +1,150 @@
+{
+  "slug": "zahroh-husein",
+  "title": "Husein & Zahroh",
+  "theme": "hydrangea",
+  "status": "aktif",
+  "rsvpCloseAt": "2027-01-03T23:59:59+07:00",
+  "defaultMaxPax": 2,
+  "wishesMode": "langsung",
+  "content": {
+    "title": "Wedding Invitation",
+    "titleId": "Undangan Walimah",
+    "brand": {
+      "logo": "logo.png",
+      "initials": "H & Z"
+    },
+    "couple": {
+      "short": "Husein & Zahroh",
+      "groom": {
+        "shortName": "Husein",
+        "arabicName": "حسين",
+        "fullName": "Achmad Hosein Suwandi",
+        "parents": "Putra dari Bapak Buradin\ndan Ibu Sitti Komariyah"
+      },
+      "bride": {
+        "shortName": "Zahroh",
+        "arabicName": "الزهرة",
+        "fullName": "Nushoibah Azzahroh",
+        "parents": "Putri dari Bapak Abdul Fanani\ndan Ibu Wahyuningsih (Almh)"
+      }
+    },
+    "cover": {
+      "apology": "Mohon maaf apabila terdapat kekeliruan dalam penulisan nama dan gelar."
+    },
+    "timezone": "Asia/Jakarta",
+    "timezoneLabel": "WIB",
+    "sessions": [
+      {
+        "key": "akad",
+        "label": "Akad Nikah",
+        "labelArabic": "عقد الزواج",
+        "start": "2026-12-27T07:00:00+07:00",
+        "end": "2026-12-27T09:30:00+07:00"
+      },
+      {
+        "key": "walimah",
+        "label": "Walimah",
+        "labelArabic": "وليمة العرس",
+        "start": "2026-12-27T10:00:00+07:00",
+        "end": "2026-12-27T13:30:00+07:00"
+      }
+    ],
+    "speakers": {
+      "label": "Pengisi Tausiyah",
+      "names": [
+        "Dr. Ir. Rahmat Kurnia, M.Si.",
+        "Fulan"
+      ]
+    },
+    "venue": {
+      "name": "Masjid Raya Al-Muttaqin",
+      "addressLines": [
+        "Jl. Achmad Adnawijaya No. 112",
+        "Tegal Gundil, Bogor Utara",
+        "Kota Bogor, Jawa Barat"
+      ],
+      "mapsUrl": "https://maps.app.goo.gl/zwFe2rVj2Xvb732G7",
+      "embedUrl": null
+    },
+    "opening": {
+      "salamArabic": "السلام عليكم ورحمة الله وبركاته",
+      "lines": [
+        "Alhamdulillah, segala puji hanya milik Allah swt yang telah menciptakan makhluk-Nya berpasang-pasangan.",
+        "Shalawat salam semoga tercurah kepada Baginda Nabi Muhammad saw.",
+        "Ya Allah, curahkanlah ridho-Mu untuk mengiringi pernikahan putra putri kami:"
+      ]
+    },
+    "verse": {
+      "label": "Firman Allah",
+      "arabicLines": [
+        "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا",
+        "وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِقَوْمٍ يَتَفَكَّرُونَ"
+      ],
+      "lines": [
+        "Dan di antara tanda-tanda (kebesaran)-Nya",
+        "ialah Dia menciptakan pasangan-pasangan",
+        "untukmu dari jenismu sendiri, agar kamu",
+        "cenderung dan merasa tenteram kepadanya,",
+        "dan Dia menjadikan di antaramu",
+        "rasa kasih dan sayang.",
+        "Sungguh, pada yang demikian itu",
+        "benar-benar terdapat tanda-tanda",
+        "(kebesaran Allah) bagi kaum yang berpikir."
+      ],
+      "source": "QS. Ar-Rum: 21"
+    },
+    "notice": {
+      "title": "Pemberitahuan Penting",
+      "concept": "Konsep Walimah",
+      "arabic": "الانفصال التام",
+      "transliteration": "Al-Infishāl at-Tām",
+      "paragraphs": [
+        "Infishol Tam adalah penerapan pemisahan penuh antara tamu laki-laki dan perempuan yang bukan mahram selama acara berlangsung — meliputi area duduk, jalur masuk, hingga hidangan.",
+        "Konsep ini didasarkan pada ajaran Islam tentang menjaga adab pergaulan antara laki-laki dan perempuan yang bukan mahram dalam sebuah walimah, agar acara berlangsung penuh berkah dan sesuai syariat."
+      ],
+      "pointsTitle": "Yang perlu diketahui:",
+      "points": [
+        "Area tamu laki-laki dan perempuan dipisahkan sepenuhnya",
+        "Mohon untuk tidak melintas ke area yang bukan peruntukannya",
+        "Panitia akan memandu Anda ke area yang sesuai"
+      ],
+      "closing": "Terima kasih atas pengertian dan kerja samanya. Mudah-mudahan kehadiran Bapak/Ibu membawa keberkahan bagi kami."
+    },
+    "etiquette": {
+      "title": "Adab Menghadiri Walimah",
+      "items": [
+        {
+          "icon": "utensils",
+          "text": "Memperhatikan adab makan & minum"
+        },
+        {
+          "icon": "clock",
+          "text": "Memperhatikan waktu sholat"
+        },
+        {
+          "icon": "hand-heart",
+          "text": "Mendoakan kedua mempelai"
+        },
+        {
+          "icon": "shirt",
+          "text": "Berpakaian sopan & menutup aurat"
+        },
+        {
+          "icon": "camera-off",
+          "text": "Dilarang mengambil gambar tanpa izin",
+          "emphasis": true
+        }
+      ]
+    },
+    "gift": null,
+    "music": {
+      "file": "musik.m4a",
+      "title": "Musik latar",
+      "credit": "Disediakan klien"
+    },
+    "og": {
+      "title": "Undangan Walimah · Husein & Zahroh",
+      "description": "Ahad, 27 Desember 2026 · Masjid Raya Al-Muttaqin, Kota Bogor"
+    }
+  }
+}

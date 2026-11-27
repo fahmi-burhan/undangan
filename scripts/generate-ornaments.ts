@@ -1,6 +1,7 @@
 /**
  * scripts/generate-ornaments.ts — menggambar semua ornamen SVG undangan secara prosedural.
- * Jalankan: npm run ornaments   (hasil ditulis ke web/src/assets/ornaments/ dan web/public/favicon.svg)
+ * Jalankan: npm run art   (semua tema)   atau   node scripts/generate-ornaments.ts <tema>
+ * Hasil: web/src/assets/themes/<tema>/*.svg (+ web/public/favicon.svg dari tema default).
  *
  * Dipanggil oleh: pengguna (sekali, atau saat ingin mengubah warna/bentuk ornamen).
  * Memanggil: node:fs.
@@ -13,12 +14,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const OUT = resolve(import.meta.dirname, '..', 'web', 'src', 'assets', 'ornaments');
+import { C, usePalette, blossom, f, hydrangea, leaf, leafLine, petalPath, pick, prng, rose, svg, vine } from './lib/art.ts';
+import { DEFAULT_THEME } from '../shared/themes.ts';
+
+const THEME = usePalette(process.argv[2] ?? DEFAULT_THEME).id;
+const OUT = resolve(import.meta.dirname, '..', 'web', 'src', 'assets', 'themes', THEME);
 const PUBLIC = resolve(import.meta.dirname, '..', 'web', 'public');
 mkdirSync(OUT, { recursive: true });
 mkdirSync(PUBLIC, { recursive: true });
-
-import { C, WATERCOLOR_FILTER, blossom, f, hydrangea, leaf, leafLine, petalPath, pick, prng, rose, svg, vine } from './lib/art.ts';
 
 // ── 1. Buket sudut kiri-bawah (cover + transisi sapuan) ─────────────────────────────────
 {
@@ -174,7 +177,7 @@ import { C, WATERCOLOR_FILTER, blossom, f, hydrangea, leaf, leafLine, petalPath,
 }
 
 // ── 6. Favicon ──────────────────────────────────────────────────────────────────────────
-writeFileSync(
+if (THEME === DEFAULT_THEME) writeFileSync(
   resolve(PUBLIC, 'favicon.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40"><circle r="20" fill="#F8F7F4"/>${blossom(0, 0, 16).replace(/<g transform="translate\(0 0\)">/, '<g>')}</svg>\n`,
 );
