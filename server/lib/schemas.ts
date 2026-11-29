@@ -126,7 +126,7 @@ export const settingsBodySchema = z.object({
     .trim()
     .max(100)
     .transform((v) => v.replace(/\/+$/, '').toLowerCase())
-    .pipe(z.string().regex(/^(|https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+)$/, 'Alamat situs harus diawali https:// tanpa jalur, mis. https://undangan.sahoor.cloud'))
+    .pipe(z.string().regex(/^(|https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+)$/, 'Alamat situs harus diawali https:// tanpa jalur, mis. https://undangan.namla.id'))
     .optional(),
 });
 
@@ -148,7 +148,7 @@ const OWN_MESSAGES = new Set([
   'Nama panggilan pria wajib diisi.',
   'Nama panggilan wanita wajib diisi.',
   'Kata sandi klien minimal 8 karakter.',
-  'Alamat situs harus diawali https:// tanpa jalur, mis. https://undangan.sahoor.cloud',
+  'Alamat situs harus diawali https:// tanpa jalur, mis. https://undangan.namla.id',
 ]);
 
 /** Ubah error Zod menjadi satu pesan ramah. Pesan bawaan Zod (bahasa Inggris, teknis) tidak diteruskan. */

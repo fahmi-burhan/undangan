@@ -317,11 +317,11 @@ test('halaman: landing, undangan dengan data & OG per undangan, kelola klien, 40
   }
 });
 
-test('alamat utama situs: dasar tautan tamu & undangan; bawaan undangan.sahoor.cloud bila server lokal; bisa diganti dari panel', async () => {
+test('alamat utama situs: dasar tautan tamu & undangan; bawaan undangan.namla.id bila server lokal; bisa diganti dari panel', async () => {
   const { db } = makeApp();
   const { siteUrl } = await import('../server/lib/invitations.ts');
-  assert.equal(siteUrl(db, 'http://localhost:4234'), 'https://undangan.sahoor.cloud');
-  assert.equal(siteUrl(db, ''), 'https://undangan.sahoor.cloud');
+  assert.equal(siteUrl(db, 'http://localhost:4234'), 'https://undangan.namla.id');
+  assert.equal(siteUrl(db, ''), 'https://undangan.namla.id');
 
   const { app } = makeApp();
   const agent = await login(app);

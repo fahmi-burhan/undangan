@@ -54,7 +54,7 @@ async function save() {
         Dasar semua tautan yang dibagikan: tautan tamu, pesan WhatsApp, tautan kelola klien, dan gambar pratinjau.
         Ganti di sini bila pindah domain (pastikan domain baru sudah mengarah ke server). Kosongkan untuk kembali ke bawaan.
       </p>
-      <input id="site" v-model="siteUrlInput" type="url" inputmode="url" placeholder="https://undangan.sahoor.cloud" :class="[input, 'mt-3']" />
+      <input id="site" v-model="siteUrlInput" type="url" inputmode="url" placeholder="https://undangan.namla.id" :class="[input, 'mt-3']" />
       <p class="mt-1 text-xs text-ink-soft">Dipakai sekarang: <strong class="text-ink">{{ siteUrl }}</strong> · contoh tautan tamu: {{ siteUrl }}/zahroh-husein?to=Nama&amp;g=KODE</p>
 
       <label for="wa" class="mt-6 block text-sm font-bold">Nomor WhatsApp admin</label>

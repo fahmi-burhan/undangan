@@ -144,7 +144,7 @@ export function syncSeeds(db: DB, files: FileStore | null, dir = SEED_DIR): stri
 }
 
 /** Alamat utama situs bawaan (domain resmi saat ini). Bisa diganti di panel → Pengaturan situs. */
-export const DEFAULT_SITE_URL = 'https://undangan.sahoor.cloud';
+export const DEFAULT_SITE_URL = 'https://undangan.namla.id';
 
 const isLocal = (u: string) => /^https?:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/i.test(u);
 
