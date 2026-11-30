@@ -284,7 +284,7 @@ test('halaman: landing, undangan dengan data & OG per undangan, kelola klien, 40
 
     const inv = await request(app).get('/zahroh-husein?to=Budi&g=ABC');
     assert.equal(inv.status, 200);
-    assert.match(inv.text, /<title>Undangan Walimah · Husein &amp; Zahroh<\/title>/);
+    assert.match(inv.text, /<title>Undangan Walimah · Zahroh &amp; Husein<\/title>/);
     assert.match(inv.text, /https:\/\/undangan\.contoh\.test\/files\/zahroh-husein\/og\.jpg/);
     const data = JSON.parse(inv.text.match(/<script id="undangan-data" type="application\/json">(.*?)<\/script>/)![1]);
     assert.equal(data.slug, 'zahroh-husein');
@@ -350,7 +350,7 @@ test('template pesan WhatsApp: bawaan, diubah admin/klien, penanda diganti, {tau
   assert.equal((await agent.put(`${base}/wa-template`).send({ template: 'Halo {nama} tanpa tautan' })).status, 400);
   assert.equal((await agent.put(`${base}/wa-template`).send({ template: "Assalamu'alaikum {nama},\nundangan {pasangan} di {tempat}:\n{tautan}" })).status, 200);
   const msg = (await agent.get(`${base}/guests`)).body.items[0].whatsappText as string;
-  assert.match(msg, /^Assalamu'alaikum Pak Budi,\nundangan Husein & Zahroh di Masjid Raya Al-Muttaqin:\nhttps:\/\/undangan\.contoh\.test\/zahroh-husein\?to=Pak%20Budi&g=/);
+  assert.match(msg, /^Assalamu'alaikum Pak Budi,\nundangan Zahroh & Husein di Masjid Raya Al-Muttaqin:\nhttps:\/\/undangan\.contoh\.test\/zahroh-husein\?to=Pak%20Budi&g=/);
 
   // Klien bisa mengubah template undangannya sendiri.
   await agent.put(`${base}/client-password`).send({ password: 'rahasia-klien-1' });

@@ -9,7 +9,7 @@
   nama orang tua = Lato ringan. Latar sticky memakai overflow-clip pada section (bukan overflow-hidden).
 -->
 <script setup lang="ts">
-import { event } from '../invitation.ts';
+import { couplePair, event } from '../invitation.ts';
 import BandSection from '../components/BandSection.vue';
 import ArchFrame from '../components/ArchFrame.vue';
 import OrnamentDivider from '../components/OrnamentDivider.vue';
@@ -21,8 +21,7 @@ const backdrop = art('backdrop');
 const mosque = art('mosque');
 const sparkle = art('sparkle');
 
-const { groom, bride } = event.couple;
-const people = [groom, bride];
+const people = couplePair;
 </script>
 
 <template>

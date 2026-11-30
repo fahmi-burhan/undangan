@@ -1,6 +1,6 @@
 {
   "slug": "zahroh-husein",
-  "title": "Husein & Zahroh",
+  "title": "Zahroh & Husein",
   "theme": "hydrangea",
   "status": "aktif",
   "rsvpCloseAt": "2027-01-03T23:59:59+07:00",
@@ -11,10 +11,10 @@
     "titleId": "Undangan Walimah",
     "brand": {
       "logo": "logo.png",
-      "initials": "H & Z"
+      "initials": "Z & H"
     },
     "couple": {
-      "short": "Husein & Zahroh",
+      "short": "Zahroh & Husein",
       "groom": {
         "shortName": "Husein",
         "arabicName": "حسين",
@@ -26,7 +26,8 @@
         "arabicName": "الزهرة",
         "fullName": "Nushoibah Azzahroh",
         "parents": "Putri dari Bapak Abdul Fanani\ndan Ibu Wahyuningsih (Almh)"
-      }
+      },
+      "brideFirst": true
     },
     "cover": {
       "apology": "Mohon maaf apabila terdapat kekeliruan dalam penulisan nama dan gelar."
@@ -159,7 +160,7 @@
       "credit": "Disediakan klien"
     },
     "og": {
-      "title": "Undangan Walimah · Husein & Zahroh",
+      "title": "Undangan Walimah · Zahroh & Husein",
       "description": "Ahad, 27 Desember 2026 · Masjid Raya Al-Muttaqin, Kota Bogor"
     }
   }

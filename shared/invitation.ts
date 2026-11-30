@@ -54,7 +54,13 @@ export const contentSchema = z.object({
   titleId: req(60, 'Judul undangan'),
   /** Logo inisial: nama berkas di folder publik, atau null = monogram dari `initials`. */
   brand: z.object({ logo: fileName.nullable(), initials: req(12, 'Inisial') }),
-  couple: z.object({ short: req(60, 'Nama pasangan'), groom: person('mempelai pria'), bride: person('mempelai wanita') }),
+  couple: z.object({
+    short: req(60, 'Nama pasangan'),
+    groom: person('mempelai pria'),
+    bride: person('mempelai wanita'),
+    /** true = nama mempelai WANITA ditulis lebih dulu di sampul, pembuka & bagian mempelai (mis. "Zahroh & Husein"). */
+    brideFirst: z.boolean().optional(),
+  }),
   cover: z.object({ apology: text(200) }),
   timezone: z.string().regex(/^[A-Za-z_]+\/[A-Za-z_]+$/, 'Zona waktu tidak valid.'),
   timezoneLabel: req(6, 'Label zona waktu'),

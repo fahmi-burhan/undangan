@@ -6,7 +6,7 @@
   Memanggil: invitation.ts, art.ts (gambar tema), shared/date.ts, BrandMark, SideFlower, Lantern, Butterfly, Motes.
 -->
 <script setup lang="ts">
-import { event } from '../invitation.ts';
+import { couplePair, event } from '../invitation.ts';
 import { art } from '../art.ts';
 import { formatLongDate } from '../../../../shared/date.ts';
 import BrandMark from './BrandMark.vue';
@@ -54,9 +54,9 @@ const dateLong = formatLongDate(first.start, event.timezone);
       <p lang="ar" dir="rtl" class="side-in mt-6 whitespace-nowrap font-arabic text-[clamp(3.4rem,4.6vw,5.2rem)] font-bold leading-[1.4] text-ink" style="--d: 0.45s; text-shadow: 0 2px 10px rgba(248, 247, 244, 0.95)">دعوة زفاف</p>
       <p class="side-in mt-10 text-xs font-bold uppercase tracking-[0.5em] text-ink-soft" style="--d: 0.7s">The Wedding of</p>
       <p class="side-in mt-3 whitespace-nowrap font-script text-[clamp(3.4rem,6.2vw,6rem)] leading-[1.2] text-ink" style="--d: 0.85s">
-        {{ event.couple.groom.shortName }}
+        {{ couplePair[0].shortName }}
         <span class="font-display text-[0.45em] italic text-ink-soft">&amp;</span>
-        {{ event.couple.bride.shortName }}
+        {{ couplePair[1].shortName }}
       </p>
       <div class="side-in mt-5 flex items-center gap-4 text-ink-soft" style="--d: 1s">
         <span class="h-px w-14 bg-line" />

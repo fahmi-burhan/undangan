@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { ChevronDown } from 'lucide-vue-next';
-import { event } from '../invitation.ts';
+import { couplePair, event } from '../invitation.ts';
 import BandSection from '../components/BandSection.vue';
 import SideFlower from '../components/SideFlower.vue';
 import ParallaxBackdrop from '../components/ParallaxBackdrop.vue';
@@ -71,9 +71,9 @@ const sparkle = art('sparkle');
         v-reveal:mask="500"
         class="mt-16 whitespace-nowrap font-script text-[clamp(2.5rem,13.2vw,3.5rem)] leading-[1.3] text-ink"
       >
-        {{ event.couple.groom.shortName }}
+        {{ couplePair[0].shortName }}
         <span class="font-display text-[0.5em] italic text-ink-soft">&amp;</span>
-        {{ event.couple.bride.shortName }}
+        {{ couplePair[1].shortName }}
       </h1>
       <OrnamentDivider v-reveal="900" class="mt-3" />
 

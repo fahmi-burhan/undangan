@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { MailOpen } from 'lucide-vue-next';
-import { event } from '../invitation.ts';
+import { couplePair, event } from '../invitation.ts';
 import { formatLongDate } from '../../../../shared/date.ts';
 import { guest, GENERIC_GREETING } from '../composables/useGuest.ts';
 import Butterfly from '../components/Butterfly.vue';
@@ -94,9 +94,9 @@ function open() {
         class="mt-[clamp(4px,1svh,10px)] flex items-center justify-center gap-3 font-arabic text-[clamp(2.3rem,11vw,3rem)] font-bold leading-[1.5] text-ink"
         style="animation: rise-in 1.1s var(--ease-soft) 1s both"
       >
-        <span>{{ event.couple.groom.arabicName }}</span>
+        <span>{{ couplePair[0].arabicName }}</span>
         <span class="text-[0.7em] text-ink-soft">و</span>
-        <span>{{ event.couple.bride.arabicName }}</span>
+        <span>{{ couplePair[1].arabicName }}</span>
       </h1>
       <p class="mt-1 text-[13px] font-bold tracking-[0.34em] text-ink" style="animation: rise-in 0.9s var(--ease-soft) 1.3s both">{{ dateLabel }}</p>
 

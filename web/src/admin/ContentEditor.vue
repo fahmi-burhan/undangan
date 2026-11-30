@@ -131,6 +131,7 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
         <label :class="label">Nama pasangan (tampil di judul & footer)<input name="c-couple-short" v-model="c.couple.short" :class="[input, 'mt-1.5']" placeholder="Husein & Zahroh" /></label>
         <label :class="label">Label sampul<input name="c-title" v-model="c.title" :class="[input, 'mt-1.5']" placeholder="Wedding Invitation" /></label>
         <label :class="label">Jenis undangan (pratinjau & pesan WA)<input name="c-titleId" v-model="c.titleId" :class="[input, 'mt-1.5']" placeholder="Undangan Walimah" /></label>
+        <label class="flex items-center gap-2 self-end pb-2.5 text-sm font-bold"><input name="c-couple-brideFirst" v-model="c.couple.brideFirst" type="checkbox" class="accent-ink" /> Nama mempelai wanita ditulis lebih dulu</label>
         <label :class="label">Inisial monogram<input name="c-brand-initials" v-model="c.brand.initials" maxlength="12" :class="[input, 'mt-1.5']" placeholder="H & Z" /></label>
         <label :class="label">
           Logo inisial
