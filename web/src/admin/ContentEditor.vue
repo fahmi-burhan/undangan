@@ -16,6 +16,8 @@ import { api, btn, card, guard, input } from './session.ts';
 import type { FileInfo } from './session.ts';
 import LinesField from './LinesField.vue';
 import SectionsEditor from './SectionsEditor.vue';
+import { resolveLayout } from '../../../shared/sections.ts';
+import type { SectionKey } from '../../../shared/sections.ts';
 
 const props = defineProps<{ base: string }>();
 const emit = defineEmits<{ saved: [msg: string]; error: [msg: string] }>();
@@ -50,11 +52,37 @@ const stash = reactive<Record<string, unknown>>({});
 async function load() {
   const r = await guard(() => Promise.all([api<{ content: InvitationContent }>(`${props.base}/content`), api<{ publik: FileInfo[] }>(`${props.base}/files`)]));
   if (!r.ok) return emit('error', r.error);
-  c.value = r.value[0].content;
+  c.value = normalize(r.value[0].content);
   files.value = r.value[1].publik;
   times.value = c.value.sessions.map((s) => ({ date: s.start.slice(0, 10), start: s.start.slice(11, 16), end: s.end.slice(11, 16) }));
 }
 onMounted(load);
+
+/**
+ * Tampil/sembunyi diatur di SATU tempat: Susunan bagian (SectionsEditor).
+ * - Bagian doa, keluarga & wedding gift: isinya selalu bisa diedit; tampil atau tidaknya dari `layout`.
+ *   Konten lama yang isinya null (= dulu disembunyikan) dibuka dengan isi contoh dan ditandai tersembunyi.
+ * - Isi opsional di dalam bagian (rangkaian acara, tausiyah, pemberitahuan, adab): null = tidak tampil,
+ *   dinyalakan dari sub-baris di Susunan bagian (toggle di bawah).
+ */
+const SECTION_DATA = { doa: 'prayer', keluarga: 'family', gift: 'gift' } as const;
+function normalize(content: InvitationContent): InvitationContent {
+  const layout = resolveLayout(content.layout);
+  for (const [key, field] of Object.entries(SECTION_DATA) as [SectionKey, keyof typeof DEFAULTS][]) {
+    const obj = content as unknown as Record<string, unknown>;
+    if (obj[field]) continue;
+    obj[field] = DEFAULTS[field]();
+    const item = layout.find((x) => x.key === key);
+    if (item) item.visible = false;
+  }
+  content.layout = layout;
+  return content;
+}
+/** Gulir ke fieldset `isi-<id>` (mis. 'susunan'). */
+function jump(id: string) {
+  document.getElementById(`isi-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+const hidden = (key: SectionKey) => !!c.value?.layout?.find((x) => x.key === key && !x.visible);
 
 type Optional = 'prayer' | 'family' | 'rundown' | 'speakers' | 'notice' | 'etiquette' | 'gift' | 'music';
 const DEFAULTS: Record<Optional, () => unknown> = {
@@ -106,6 +134,12 @@ async function save() {
     s.end = `${t.date}T${t.end}:00${tz.offset}`;
     if (!/^[a-z0-9-]{1,30}$/.test(s.key)) s.key = keyFrom(s.label, i);
   });
+  const gift = c.value.gift;
+  if (gift) {
+    const blank = (a: { bank: string; accountNumber: string; accountName: string }) => !a.bank.trim() && !a.accountNumber.trim() && !a.accountName.trim();
+    const complete = (a: { bank: string; accountNumber: string; accountName: string }) => !!(a.bank.trim() && a.accountNumber.trim() && a.accountName.trim());
+    gift.bankAccounts = gift.bankAccounts.filter((a) => !blank(a) && (!hidden('gift') || complete(a)));
+  }
   saving.value = true;
   const r = await guard(() => api(`${props.base}/content`, { method: 'PUT', json: { content: c.value } }));
   saving.value = false;
@@ -133,9 +167,9 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
     <p v-if="error" class="rounded-lg border border-ink/30 bg-cream-tint px-4 py-3 text-sm font-bold" role="alert">{{ error }}</p>
 
     <!-- Susunan bagian -->
-    <fieldset :class="fieldset">
+    <fieldset id="isi-susunan" :class="fieldset">
       <legend class="-ml-1 rounded-full bg-ink px-4 py-1.5 font-display text-[15px] font-bold tracking-wide text-paper shadow-sm">Susunan bagian</legend>
-      <SectionsEditor v-model="c.layout" :content="c" />
+      <SectionsEditor v-model="c.layout" :content="c" @toggle-part="(k, on) => toggle(k, on)" />
     </fieldset>
 
     <!-- Umum -->
@@ -146,7 +180,6 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
         <label :class="label">Label sampul<input name="c-title" v-model="c.title" :class="[input, 'mt-1.5']" placeholder="Wedding Invitation" /></label>
         <label :class="label">Jenis undangan (pratinjau & pesan WA)<input name="c-titleId" v-model="c.titleId" :class="[input, 'mt-1.5']" placeholder="Undangan Walimah" /></label>
         <label class="flex items-center gap-2 self-end pb-2.5 text-sm font-bold"><input name="c-couple-groomFirst" v-model="c.couple.groomFirst" type="checkbox" class="accent-ink" /> Nama mempelai pria ditulis lebih dulu</label>
-        <label class="flex items-center gap-2 self-end pb-2.5 text-sm font-bold"><input name="c-showCredit" type="checkbox" class="accent-ink" :checked="!c.hideCredit" @change="c.hideCredit = !($event.target as HTMLInputElement).checked" /> Tampilkan cap "Undangan digital oleh Namla" di akhir</label>
         <label :class="label">Inisial monogram<input name="c-brand-initials" v-model="c.brand.initials" maxlength="12" :class="[input, 'mt-1.5']" placeholder="Z & H" /></label>
         <label :class="label">
           Logo inisial
@@ -213,8 +246,8 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
     <!-- Rangkaian acara (susunan kegiatan per jam) -->
     <fieldset :class="fieldset">
       <legend class="-ml-1 rounded-full bg-ink px-4 py-1.5 font-display text-[15px] font-bold tracking-wide text-paper shadow-sm">Rangkaian acara</legend>
-      <label class="flex items-center gap-2 text-sm font-bold"><input name="tampil-rundown" type="checkbox" class="accent-ink" :checked="!!c.rundown" @change="toggle('rundown', ($event.target as HTMLInputElement).checked)" /> Tampilkan (susunan kegiatan per jam, di bawah waktu &amp; tempat)</label>
-      <template v-if="c.rundown">
+      <p v-if="!c.rundown"><p class="text-sm text-ink-soft">Rangkaian acara tidak ditampilkan — nyalakan dari <button type="button" class="font-bold text-ink underline underline-offset-2" @click="jump('susunan')">Susunan bagian</button>.</p></p>
+      <template v-else>
         <label :class="[label, 'mt-3 max-w-sm']">Judul<input name="c-rundown-title" v-model="c.rundown.title" :class="[input, 'mt-1.5']" placeholder="Rangkaian Acara" /></label>
         <div v-for="(it, i) in c.rundown.items" :key="i" class="mt-3 grid items-end gap-3 sm:grid-cols-[10rem_1fr_auto_auto]">
           <label :class="label">Jam<input name="r-time" v-model="it.time" :class="[input, 'mt-1.5']" placeholder="07.30 - 08.00" /></label>
@@ -258,8 +291,8 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
     <!-- Tausiyah -->
     <fieldset :class="fieldset">
       <legend class="-ml-1 rounded-full bg-ink px-4 py-1.5 font-display text-[15px] font-bold tracking-wide text-paper shadow-sm">Pengisi tausiyah</legend>
-      <label class="flex items-center gap-2 text-sm font-bold"><input name="tampil-speakers" type="checkbox" class="accent-ink" :checked="!!c.speakers" @change="toggle('speakers', ($event.target as HTMLInputElement).checked)" /> Tampilkan</label>
-      <template v-if="c.speakers">
+      <p v-if="!c.speakers"><p class="text-sm text-ink-soft">Pengisi tausiyah tidak ditampilkan — nyalakan dari <button type="button" class="font-bold text-ink underline underline-offset-2" @click="jump('susunan')">Susunan bagian</button>.</p></p>
+      <template v-else>
         <label :class="[label, 'mt-3 max-w-sm']">Judul<input name="c-speakers-label" v-model="c.speakers.label" :class="[input, 'mt-1.5']" /></label>
         <LinesField v-model="c.speakers.names" class="mt-3" label="Nama pengisi" hint="Satu baris = satu nama." :rows="2" />
       </template>
@@ -268,7 +301,7 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
     <!-- Doa -->
     <fieldset id="isi-doa" :class="fieldset">
       <legend class="-ml-1 rounded-full bg-ink px-4 py-1.5 font-display text-[15px] font-bold tracking-wide text-paper shadow-sm">Doa</legend>
-      <label class="flex items-center gap-2 text-sm font-bold"><input name="tampil-prayer" type="checkbox" class="accent-ink" :checked="!!c.prayer" @change="toggle('prayer', ($event.target as HTMLInputElement).checked)" /> Isi bagian doa</label>
+      <p v-if="hidden('doa')" class="mb-3 rounded-lg bg-cream-tint px-3 py-2 text-sm text-ink-soft">Bagian ini sedang <b>disembunyikan</b> — isinya tetap tersimpan. Tampilkan dari <button type="button" class="font-bold text-ink underline underline-offset-2" @click="jump('susunan')">Susunan bagian</button>.</p>
       <template v-if="c.prayer">
         <div :class="row">
           <label :class="label">Judul<input name="c-prayer-label" v-model="c.prayer.label" :class="[input, 'mt-1.5']" placeholder="Doa untuk Kedua Mempelai" /></label>
@@ -282,7 +315,7 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
     <!-- Kami yang berbahagia -->
     <fieldset id="isi-keluarga" :class="fieldset">
       <legend class="-ml-1 rounded-full bg-ink px-4 py-1.5 font-display text-[15px] font-bold tracking-wide text-paper shadow-sm">Kami yang berbahagia</legend>
-      <label class="flex items-center gap-2 text-sm font-bold"><input name="tampil-family" type="checkbox" class="accent-ink" :checked="!!c.family" @change="toggle('family', ($event.target as HTMLInputElement).checked)" /> Isi bagian keluarga</label>
+      <p v-if="hidden('keluarga')" class="mb-3 rounded-lg bg-cream-tint px-3 py-2 text-sm text-ink-soft">Bagian ini sedang <b>disembunyikan</b> — isinya tetap tersimpan. Tampilkan dari <button type="button" class="font-bold text-ink underline underline-offset-2" @click="jump('susunan')">Susunan bagian</button>.</p>
       <template v-if="c.family">
         <label :class="[label, 'mt-3 max-w-sm']">Judul<input name="c-family-title" v-model="c.family.title" :class="[input, 'mt-1.5']" placeholder="Kami yang Berbahagia" /></label>
         <div :class="row">
@@ -295,8 +328,8 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
     <!-- Konsep walimah -->
     <fieldset id="isi-pemberitahuan" :class="fieldset">
       <legend class="-ml-1 rounded-full bg-ink px-4 py-1.5 font-display text-[15px] font-bold tracking-wide text-paper shadow-sm">Pemberitahuan / konsep walimah</legend>
-      <label class="flex items-center gap-2 text-sm font-bold"><input name="tampil-notice" type="checkbox" class="accent-ink" :checked="!!c.notice" @change="toggle('notice', ($event.target as HTMLInputElement).checked)" /> Tampilkan (mis. konsep infishal)</label>
-      <template v-if="c.notice">
+      <p v-if="!c.notice"><p class="text-sm text-ink-soft">Pemberitahuan tidak ditampilkan — nyalakan dari <button type="button" class="font-bold text-ink underline underline-offset-2" @click="jump('susunan')">Susunan bagian</button>.</p></p>
+      <template v-else>
         <div :class="row">
           <label :class="label">Judul kecil<input name="c-notice-title" v-model="c.notice.title" :class="[input, 'mt-1.5']" /></label>
           <label :class="label">Judul<input name="c-notice-concept" v-model="c.notice.concept" :class="[input, 'mt-1.5']" /></label>
@@ -313,8 +346,8 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
     <!-- Adab -->
     <fieldset :class="fieldset">
       <legend class="-ml-1 rounded-full bg-ink px-4 py-1.5 font-display text-[15px] font-bold tracking-wide text-paper shadow-sm">Adab menghadiri walimah</legend>
-      <label class="flex items-center gap-2 text-sm font-bold"><input name="tampil-etiquette" type="checkbox" class="accent-ink" :checked="!!c.etiquette" @change="toggle('etiquette', ($event.target as HTMLInputElement).checked)" /> Tampilkan</label>
-      <template v-if="c.etiquette">
+      <p v-if="!c.etiquette"><p class="text-sm text-ink-soft">Adab menghadiri tidak ditampilkan — nyalakan dari <button type="button" class="font-bold text-ink underline underline-offset-2" @click="jump('susunan')">Susunan bagian</button>.</p></p>
+      <template v-else>
         <label :class="[label, 'mt-3 max-w-sm']">Judul<input name="c-etiquette-title" v-model="c.etiquette.title" :class="[input, 'mt-1.5']" /></label>
         <div v-for="(it, i) in c.etiquette.items" :key="i" class="mt-3 flex flex-wrap items-end gap-2">
           <label class="w-44 text-xs font-bold">Ikon
@@ -331,7 +364,7 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
     <!-- Gift -->
     <fieldset id="isi-gift" :class="fieldset">
       <legend class="-ml-1 rounded-full bg-ink px-4 py-1.5 font-display text-[15px] font-bold tracking-wide text-paper shadow-sm">Wedding gift (rekening)</legend>
-      <label class="flex items-center gap-2 text-sm font-bold"><input name="tampil-gift" type="checkbox" class="accent-ink" :checked="!!c.gift" @change="toggle('gift', ($event.target as HTMLInputElement).checked)" /> Tampilkan</label>
+      <p v-if="hidden('gift')" class="mb-3 rounded-lg bg-cream-tint px-3 py-2 text-sm text-ink-soft">Bagian ini sedang <b>disembunyikan</b> — isinya tetap tersimpan. Tampilkan dari <button type="button" class="font-bold text-ink underline underline-offset-2" @click="jump('susunan')">Susunan bagian</button>.</p>
       <template v-if="c.gift">
         <label :class="[label, 'mt-3 max-w-sm']">Judul<input name="c-gift-title" v-model="c.gift.title" :class="[input, 'mt-1.5']" /></label>
         <LinesField v-model="c.gift.lines" class="mt-3" label="Kalimat pengantar" hint="Satu baris = satu paragraf." />

@@ -2,8 +2,10 @@
   web/src/admin/SectionsEditor.vue — "Susunan bagian" di atas tab Konten: urutan & tampil/sembunyi bagian undangan.
   Pola seperti editor tema Shopify: daftar bagian, pegangan seret (⋮⋮) untuk mengurutkan, tombol naik/turun (ponsel &
   keyboard), ikon mata untuk menyembunyikan, dan tautan "Ubah isi" ke isian bagian itu di bawah.
-  Sampul, pembuka & penutup terkunci di tempatnya. Bagian yang isinya belum ada diberi tanda (tidak akan tampil).
-  Dipanggil oleh: ContentEditor.vue (v-model = content.layout).
+  Sampul, pembuka & penutup terkunci di tempatnya; penutup punya ikon mata untuk cap "Undangan digital oleh Namla".
+  Isi opsional DI DALAM bagian (rangkaian acara, tausiyah, pemberitahuan, adab) tampil sebagai sub-baris berikon mata.
+  Ini SATU-SATUNYA tempat mengatur tampil/sembunyi; isian di bawahnya hanya untuk mengubah teks.
+  Dipanggil oleh: ContentEditor.vue (v-model = content.layout; emit toggle-part untuk isi opsional di dalam bagian).
   Memanggil: shared/sections.ts, lucide-vue-next.
 -->
 <script setup lang="ts">
@@ -15,6 +17,25 @@ import type { InvitationContent } from '../../../shared/invitation.ts';
 
 const props = defineProps<{ content: InvitationContent }>();
 const layout = defineModel<LayoutItem[] | undefined>({ required: true });
+type Part = 'rundown' | 'speakers' | 'notice' | 'etiquette';
+const emit = defineEmits<{ 'toggle-part': [key: Part, on: boolean] }>();
+
+/** Isi opsional di dalam sebuah bagian (null di konten = tidak tampil). */
+const PARTS: Partial<Record<SectionKey, { key: Part; label: string }[]>> = {
+  acara: [
+    { key: 'rundown', label: 'Rangkaian acara' },
+    { key: 'speakers', label: 'Pengisi tausiyah' },
+  ],
+  pemberitahuan: [
+    { key: 'notice', label: 'Pemberitahuan / konsep acara' },
+    { key: 'etiquette', label: 'Adab menghadiri' },
+  ],
+};
+const partOn = (k: Part) => !!props.content[k];
+function toggleCredit() {
+  // eslint-disable-next-line vue/no-mutating-props -- objek konten milik ContentEditor, sengaja diubah di tempat
+  props.content.hideCredit = !props.content.hideCredit;
+}
 
 const items = computed(() => resolveLayout(layout.value));
 
@@ -33,10 +54,10 @@ const ANCHOR: Partial<Record<SectionKey, string>> = {
 /** Bagian yang datanya belum ada tidak dirender di undangan (sama dengan aturan di undangan/App.vue). */
 function empty(key: SectionKey): boolean {
   const c = props.content;
-  if (key === 'doa') return !c.prayer;
-  if (key === 'keluarga') return !c.family;
+  if (key === 'doa') return !c.prayer || (!c.prayer.arabic.trim() && !c.prayer.translation.trim());
+  if (key === 'keluarga') return !c.family || ![...c.family.bride, ...c.family.groom].some((n) => n.trim());
   if (key === 'pemberitahuan') return !c.notice && !c.etiquette;
-  if (key === 'gift') return !c.gift;
+  if (key === 'gift') return !c.gift || !c.gift.bankAccounts.some((a) => a.bank.trim() && a.accountNumber.trim());
   return false;
 }
 
@@ -81,9 +102,8 @@ const iconBtn = 'grid size-8 place-items-center rounded-lg text-ink-soft transit
       <div :class="fixedRow"><Lock class="size-4" aria-hidden="true" /> Sampul · Pembuka (judul &amp; nama) <span class="ml-auto text-xs">selalu di awal</span></div>
 
       <ol class="flex flex-col gap-2" aria-label="Urutan bagian undangan">
+        <template v-for="(it, i) in items" :key="it.key">
         <li
-          v-for="(it, i) in items"
-          :key="it.key"
           draggable="true"
           class="flex items-center gap-2 rounded-xl border bg-paper px-2 py-2 shadow-sm transition"
           :class="[
@@ -121,9 +141,38 @@ const iconBtn = 'grid size-8 place-items-center rounded-lg text-ink-soft transit
             <EyeOff v-else class="size-4" />
           </button>
         </li>
+        <li v-for="part in PARTS[it.key] ?? []" :key="part.key" class="ml-10 flex items-center gap-2 rounded-lg border border-dashed border-line/60 py-1 pl-3 pr-2" :class="it.visible ? '' : 'opacity-50'">
+          <span class="text-line" aria-hidden="true">↳</span>
+          <p class="min-w-0 flex-1 truncate text-[13px]" :class="partOn(part.key) ? 'text-ink' : 'text-ink-soft line-through decoration-1'">{{ part.label }}</p>
+          <button
+            type="button"
+            :class="[iconBtn, partOn(part.key) ? 'text-ink' : '']"
+            :aria-pressed="partOn(part.key)"
+            :aria-label="`${partOn(part.key) ? 'Sembunyikan' : 'Tampilkan'} ${part.label}`"
+            @click="emit('toggle-part', part.key, !partOn(part.key))"
+          >
+            <Eye v-if="partOn(part.key)" class="size-4" />
+            <EyeOff v-else class="size-4" />
+          </button>
+        </li>
+        </template>
       </ol>
 
-      <div :class="fixedRow"><Lock class="size-4" aria-hidden="true" /> Penutup (logo, nama, tanggal &amp; cap pembuat) <span class="ml-auto text-xs">selalu di akhir</span></div>
+      <div :class="fixedRow"><Lock class="size-4" aria-hidden="true" /> Penutup (logo, nama &amp; tanggal) <span class="ml-auto text-xs">selalu di akhir</span></div>
+      <div class="ml-10 flex items-center gap-2 rounded-lg border border-dashed border-line/60 py-1 pl-3 pr-2">
+        <span class="text-line" aria-hidden="true">↳</span>
+        <p class="min-w-0 flex-1 truncate text-[13px]" :class="content.hideCredit ? 'text-ink-soft line-through decoration-1' : 'text-ink'">Cap “Undangan digital oleh Namla”</p>
+        <button
+          type="button"
+          :class="[iconBtn, content.hideCredit ? '' : 'text-ink']"
+          :aria-pressed="!content.hideCredit"
+          :aria-label="content.hideCredit ? 'Tampilkan cap pembuat' : 'Sembunyikan cap pembuat'"
+          @click="toggleCredit"
+        >
+          <EyeOff v-if="content.hideCredit" class="size-4" />
+          <Eye v-else class="size-4" />
+        </button>
+      </div>
     </div>
   </div>
 </template>

@@ -8,6 +8,8 @@
     • prop `fade` = bagian ini berlatar gambar → ujung bawahnya dipudarkan ke warnanya sendiri, supaya gradasi
       bagian berikutnya menyambung tanpa sambungan terlihat.
   Hiasan bunga ditaruh di SAMPING (SideFlower), bukan di batas antar bagian.
+  Tinggi gradasi dibatasi setinggi bagian itu sendiri (min(320px,100%)): bagian pendek seperti footer tanpa cap
+  tidak boleh "menjulur" ke bawah halaman — dulu memunculkan pita coklat di dasar undangan.
 
   overflow-x-clip (bukan overflow-hidden): menahan dekorasi agar tidak menimbulkan scroll horizontal TANPA
   menjadikan section sebagai scroll container (dibutuhkan oleh latar `sticky` di bagian panjang).
@@ -45,8 +47,8 @@ const bottomGradient = computed(() => (props.fade ? ramp(COLORS[props.tone], 'to
     class="relative isolate overflow-x-clip"
     :class="[tone === 'cream' ? 'paper-band' : 'paper', full ? 'flex min-h-svh flex-col' : '']"
   >
-    <div v-if="topGradient" class="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[320px]" :style="{ background: topGradient }" aria-hidden="true" />
-    <div v-if="bottomGradient" class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[300px]" :style="{ background: bottomGradient }" aria-hidden="true" />
+    <div v-if="topGradient" class="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[min(320px,100%)]" :style="{ background: topGradient }" aria-hidden="true" />
+    <div v-if="bottomGradient" class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[min(300px,100%)]" :style="{ background: bottomGradient }" aria-hidden="true" />
     <slot />
   </section>
 </template>

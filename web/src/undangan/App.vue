@@ -46,12 +46,12 @@ import DesktopSide from './components/DesktopSide.vue';
 const REGISTRY: Record<SectionKey, { component: Component; tone: Tone; ready: () => boolean }> = {
   ayat: { component: VerseSection, tone: 'cream', ready: () => true },
   mempelai: { component: CoupleSection, tone: 'paper', ready: () => true },
-  doa: { component: PrayerSection, tone: 'cream', ready: () => !!event.prayer },
+  doa: { component: PrayerSection, tone: 'cream', ready: () => !!(event.prayer?.arabic.trim() || event.prayer?.translation.trim()) },
   hitung: { component: CountdownSection, tone: 'cream', ready: () => true },
   acara: { component: EventSection, tone: 'paper', ready: () => true },
-  keluarga: { component: FamilySection, tone: 'paper', ready: () => !!event.family },
+  keluarga: { component: FamilySection, tone: 'paper', ready: () => !!event.family && [...event.family.bride, ...event.family.groom].some((n) => n.trim()) },
   pemberitahuan: { component: NoticeSection, tone: 'cream', ready: () => !!(event.notice || event.etiquette) },
-  gift: { component: GiftSection, tone: 'paper', ready: () => !!event.gift },
+  gift: { component: GiftSection, tone: 'paper', ready: () => !!event.gift && (event.gift.bankAccounts.length > 0 || event.gift.lines.some((l) => l.trim())) },
   rsvp: { component: RsvpSection, tone: 'cream', ready: () => true },
 };
 const HERO_TONE: Tone = 'paper';
