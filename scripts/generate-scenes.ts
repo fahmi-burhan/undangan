@@ -190,7 +190,8 @@ function sideArt(name: string, seed: number, o: { leafN: number[]; leafLen: [num
     const y = 20 + i * 42 + rnd() * 14;
     const n = o.leafN[i % o.leafN.length];
     for (let k = 0; k < n; k++) {
-      back += leaf(-2, y + (rnd() - 0.5) * 16, o.leafLen[0] + rnd() * (o.leafLen[1] - o.leafLen[0]), 56 + k * 24 + (rnd() - 0.5) * 26, pick(rnd, C.leaf));
+      // Daun MENGHADAP KE ATAS, sedikit miring ke dalam (0° = tegak ke atas, 90° = mendatar ke tengah layar).
+      back += leaf(-2, y + (rnd() - 0.5) * 16, o.leafLen[0] + rnd() * (o.leafLen[1] - o.leafLen[0]), 16 + k * 10 + (rnd() - 0.5) * 14, pick(rnd, C.leaf));
     }
   }
   let blooms = '';
