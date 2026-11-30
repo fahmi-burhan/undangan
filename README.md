@@ -50,7 +50,7 @@ server/                 Express + SQLite: routes/ (public, admin, client, invita
 web/                    index.html (landing) · invite.html (undangan) · kelola.html (klien) · admin.html (panel)
 web/src/                landing/ · undangan/ (tema walimah) · admin/ · kelola/ · lib/ · assets/themes/<tema>/
 seed/<slug>/            undangan bawaan (konten JSON + berkas) yang dimuat ke database saat pertama jalan
-scripts/                admin-password, guests-import, guest-links, db-backup, generate-art (ornamen semua tema), og-landing
+scripts/                admin-password, guests-import, guest-links, db-backup, seed-apply, generate-art (ornamen semua tema), og-landing, brand-assets (logo & ikon)
 tests/                  node:test + supertest
 data/                   (tidak di git) undangan.db, files/<slug>/{publik,referensi}, backups/
 ```

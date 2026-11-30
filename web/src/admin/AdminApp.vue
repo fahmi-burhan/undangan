@@ -11,6 +11,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { ExternalLink, LayoutList, LogOut, Settings } from 'lucide-vue-next';
 import { api, sessionLost } from './session.ts';
 import LoginView from './LoginView.vue';
+import NamlaMark from '../lib/NamlaMark.vue';
 import InvitationsView from './InvitationsView.vue';
 import InvitationView from './InvitationView.vue';
 import SettingsView from './SettingsView.vue';
@@ -59,7 +60,7 @@ async function logout() {
     <template v-else>
       <header class="sticky top-0 z-20 border-b border-line/50 bg-paper/90 backdrop-blur">
         <div class="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
-          <a href="#/" class="mr-auto font-display text-lg font-bold">Panel Undangan</a>
+          <a href="#/" class="mr-auto flex items-center gap-2 font-display text-lg font-bold"><NamlaMark small class="size-7 text-ink" /> Panel Undangan</a>
           <a href="#/" class="rounded-lg px-3 py-2 text-sm font-bold" :class="route.name !== 'settings' ? 'bg-ink text-paper' : 'hover:bg-cream-tint'">
             <LayoutList class="inline size-4 align-[-3px] sm:mr-1" aria-hidden="true" /><span class="max-sm:sr-only">Undangan</span>
           </a>

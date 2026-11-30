@@ -4,7 +4,8 @@
  * Dipanggil oleh: web/src/landing/*.vue.
  * Memanggil: shared/brand.ts.
  *
- * - Nama merek: "Undangan by Namla" — nama usaha diambil dari shared/brand.ts (dipakai juga di cap akhir undangan).
+ * - Merek: logo kepala semut + "Namla" + "Undangan digital" (shared/brand.ts, dipakai juga di panel & cap akhir undangan);
+ *   judul halaman tetap "Undangan by Namla".
  * - Nomor WhatsApp TIDAK ditulis di sini: diisi admin di panel (/admin → Pengaturan).
  * - Harga: 3 paket Rp79rb / Rp99rb / Rp199rb (keputusan pemilik; Sakinah naik dari Rp49rb ke Rp79rb, 30 Nov 2026) — bersaing dengan penyedia syar'i & template
  *   populer (riset: reports/Harga paket undangan digital.md, tidak di-commit). Hanya fitur yang SUDAH ada dicantumkan.
@@ -27,9 +28,9 @@ export interface LandingPackage {
 }
 
 export const landing = {
-  /** Logo: "Undangan" (huruf sambung) + "by Namla" (kapital kecil). */
-  brand: 'Undangan',
-  brandBy: `by ${BRAND.name}`,
+  /** Logo: kepala semut + nama (Cormorant) + keterangan kecil berhuruf kapital. */
+  brand: BRAND.name,
+  brandSub: BRAND.descriptor,
   company: BRAND.name,
   brandTagline: 'Undangan Pernikahan Digital',
 

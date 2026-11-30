@@ -21,6 +21,7 @@
     "db:backup": "node --env-file-if-exists=.env scripts/db-backup.ts",
     "art": "node scripts/generate-art.ts",
     "og:landing": "node scripts/og-landing.ts",
+    "brand": "node scripts/brand-assets.ts",
     "assets": "node scripts/process-assets.ts",
     "seed:apply": "node --env-file-if-exists=.env scripts/seed-apply.ts"
   },

@@ -22,6 +22,7 @@ import { THEMES } from '../../../shared/themes.ts';
 import { api } from '../lib/api.ts';
 import { startReveals } from '../lib/reveal.ts';
 import PhoneMockup from './PhoneMockup.vue';
+import NamlaMark from '../lib/NamlaMark.vue';
 import anemon720 from '../assets/landing/anemon-720.webp';
 import anemon1200 from '../assets/landing/anemon-1200.webp';
 import tangan720 from '../assets/landing/cincin-tangan-720.webp';
@@ -98,9 +99,12 @@ const hasShots = computed(() => Object.keys(shots).length > 0);
       :class="scrolled || menuOpen ? 'bg-paper/92 shadow-[0_1px_0_rgba(30,32,34,0.08)] backdrop-blur' : 'bg-transparent'"
     >
       <nav class="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3.5 sm:px-6" aria-label="Navigasi utama">
-        <a href="#" class="mr-auto flex items-baseline gap-2" :aria-label="`${landing.brand} ${landing.brandBy} — beranda`">
-          <span class="font-script text-[2rem] leading-none">{{ landing.brand }}</span>
-          <span class="text-[11px] font-bold uppercase tracking-[0.28em] text-ink-soft">{{ landing.brandBy }}</span>
+        <a href="#" class="mr-auto flex items-center gap-2.5" :aria-label="`${landing.brand}, ${landing.brandSub} — beranda`">
+          <NamlaMark class="size-10 text-ink" />
+          <span class="flex flex-col">
+            <span class="font-elegant text-[1.9rem] font-semibold leading-[0.9] tracking-[0.01em]">{{ landing.brand }}</span>
+            <span class="mt-0.5 text-[9.5px] font-bold uppercase tracking-[0.3em] text-ink-soft">{{ landing.brandSub }}</span>
+          </span>
         </a>
         <ul class="hidden items-center gap-6 text-sm font-bold md:flex">
           <li v-for="n in NAV" :key="n.href"><a :href="n.href" class="hover:underline hover:underline-offset-4">{{ n.label }}</a></li>
@@ -392,12 +396,12 @@ const hasShots = computed(() => Object.keys(shots).length > 0);
 
     <footer class="border-t border-ink/10 py-10">
       <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-ink-soft sm:flex-row sm:px-6">
-        <div class="flex flex-col items-center gap-0.5 sm:items-start">
-          <p class="flex items-baseline gap-2">
-            <span class="font-script text-2xl text-ink">{{ landing.brand }}</span>
-            <span class="text-[11px] font-bold uppercase tracking-[0.28em] text-ink">{{ landing.brandBy }}</span>
-          </p>
-          <p class="text-xs">{{ landing.brandTagline }}</p>
+        <div class="flex items-center gap-2.5">
+          <NamlaMark class="size-9 text-ink" />
+          <div class="flex flex-col">
+            <span class="font-elegant text-[1.6rem] font-semibold leading-[0.9] text-ink">{{ landing.brand }}</span>
+            <span class="mt-0.5 text-[9.5px] font-bold uppercase tracking-[0.3em]">{{ landing.brandSub }}</span>
+          </div>
         </div>
         <p>© {{ year }} {{ landing.company }} · Foto: Pexels</p>
       </div>

@@ -4,13 +4,14 @@
  * Jalankan: npm run og:landing   (ulangi bila merek/tagline di config/landing.ts atau tangkapan layar berubah)
  *
  * Dipanggil oleh: pengguna (terminal).
- * Memanggil: sharp, config/landing.ts, web/src/assets/landing/ (foto anemon + tangkapan layar sampul & pembuka).
+ * Memanggil: sharp, config/landing.ts, shared/brand.ts (logo), web/src/assets/landing/ (foto anemon + tangkapan layar sampul & pembuka).
  * Teks dirender dengan font sistem (Georgia/Segoe UI) karena renderer SVG tidak memuat webfont.
  */
 import { mkdirSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import sharp from 'sharp';
 import { landing } from '../config/landing.ts';
+import { markSvgBody } from '../shared/brand.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const asset = (n: string) => resolve(root, 'web', 'src', 'assets', 'landing', n);
@@ -36,7 +37,9 @@ const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.or
   <rect width="1200" height="630" fill="#F8F7F4"/>
   <rect x="0" y="0" width="1200" height="630" fill="url(#g)"/>
   <defs><radialGradient id="g" cx="0.85" cy="0.1" r="0.8"><stop offset="0" stop-color="#EFE7DD"/><stop offset="1" stop-color="#F8F7F4" stop-opacity="0"/></radialGradient></defs>
-  <text x="72" y="150" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="6" fill="#4A4F52">${esc(`${landing.brand} ${landing.brandBy}`.toUpperCase())}</text>
+  <g transform="translate(64 92)">${markSvgBody()}</g>
+  <text x="138" y="132" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700" fill="#1E2022">${esc(landing.brand)}</text>
+  <text x="140" y="158" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="5" fill="#4A4F52">${esc(landing.brandSub.toUpperCase())}</text>
   <g font-family="Georgia, 'Times New Roman', serif" font-weight="700" fill="#1E2022">
     <text x="70" y="250" font-size="50">Undangan yang indah,</text>
     <text x="70" y="314" font-size="50">rapi, dan menjaga adab.</text>

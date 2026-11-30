@@ -10,6 +10,7 @@ import { formatLongDate } from '../../../../shared/date.ts';
 import { BRAND } from '../../../../shared/brand.ts';
 import BandSection from '../components/BandSection.vue';
 import BrandMark from '../components/BrandMark.vue';
+import NamlaMark from '../../lib/NamlaMark.vue';
 
 const date = formatLongDate(event.sessions[0].start, event.timezone);
 </script>
@@ -25,7 +26,7 @@ const date = formatLongDate(event.sessions[0].start, event.timezone);
       <!-- Cap pembuat: satu baris -->
       <p v-if="!event.hideCredit" v-reveal="300" class="mt-14 text-[10px] uppercase tracking-[0.28em] text-ink-soft">
         Undangan digital oleh
-        <a href="/" target="_blank" rel="noopener" class="font-bold text-ink underline-offset-4 hover:underline">{{ BRAND.name }}</a>
+        <a href="/" target="_blank" rel="noopener" class="ml-1 inline-flex items-center gap-1 align-middle font-bold text-ink underline-offset-4 hover:underline"><NamlaMark small class="size-4 text-ink" />{{ BRAND.name }}</a>
       </p>
     </footer>
   </BandSection>
