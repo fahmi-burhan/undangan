@@ -58,8 +58,8 @@ export const contentSchema = z.object({
     short: req(60, 'Nama pasangan'),
     groom: person('mempelai pria'),
     bride: person('mempelai wanita'),
-    /** true = nama mempelai WANITA ditulis lebih dulu di sampul, pembuka & bagian mempelai (mis. "Zahroh & Husein"). */
-    brideFirst: z.boolean().optional(),
+    /** Bawaan: nama mempelai WANITA ditulis lebih dulu (sampul, pembuka, bagian mempelai). true = pria lebih dulu. */
+    groomFirst: z.boolean().optional(),
   }),
   cover: z.object({ apology: text(200) }),
   timezone: z.string().regex(/^[A-Za-z_]+\/[A-Za-z_]+$/, 'Zona waktu tidak valid.'),
@@ -112,6 +112,8 @@ export const contentSchema = z.object({
     .nullable(),
   /** Musik latar: nama berkas di folder publik. null = tanpa musik. */
   music: z.object({ file: fileName, title: text(80), credit: text(80) }).nullable(),
+  /** true = cap "Undangan digital oleh Namla" di akhir undangan TIDAK ditampilkan (bawaan: tampil). */
+  hideCredit: z.boolean().optional(),
   /** Teks pratinjau tautan. Gambarnya: berkas og.jpg di folder publik (dibuat dari panel). */
   og: z.object({ title: req(90, 'Judul pratinjau'), description: text(200) }),
   /** Template pesan WhatsApp untuk tamu (lihat DEFAULT_WA_TEMPLATE). Kosong/tidak ada = template bawaan. */
@@ -169,15 +171,15 @@ export function blankContent(base: InvitationContent, groom: string, bride: stri
   return {
     ...structuredClone(base),
     titleId: 'Undangan Walimah',
-    brand: { logo: null, initials: `${groom[0] ?? 'A'} & ${bride[0] ?? 'B'}` },
+    brand: { logo: null, initials: `${bride[0] ?? 'B'} & ${groom[0] ?? 'A'}` },
     couple: {
-      short: `${groom} & ${bride}`,
+      short: `${bride} & ${groom}`,
       bride: { shortName: bride, arabicName: '', fullName: bride, parents: 'Putri dari Bapak …\ndan Ibu …' },
       groom: { shortName: groom, arabicName: '', fullName: groom, parents: 'Putra dari Bapak …\ndan Ibu …' },
     },
     speakers: null,
     gift: null,
     music: null,
-    og: { title: `Undangan Walimah · ${groom} & ${bride}`, description: '' },
+    og: { title: `Undangan Walimah · ${bride} & ${groom}`, description: '' },
   };
 }

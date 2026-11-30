@@ -37,8 +37,8 @@ export function apiPath(path: string): string {
   return `/api/i/${encodeURIComponent(slug)}${path}`;
 }
 
-/** Kedua mempelai dalam urutan tampil: pria dulu, atau wanita dulu bila couple.brideFirst. */
-export const couplePair = event.couple.brideFirst ? [event.couple.bride, event.couple.groom] : [event.couple.groom, event.couple.bride];
+/** Kedua mempelai dalam urutan tampil: bawaan wanita dulu; pria dulu bila couple.groomFirst. */
+export const couplePair = event.couple.groomFirst ? [event.couple.groom, event.couple.bride] : [event.couple.bride, event.couple.groom];
 
 /** URL berkas publik undangan (logo, musik, foto), mis. fileUrl('logo.png') → "/files/zahroh-husein/logo.png". */
 export function fileUrl(name: string): string {

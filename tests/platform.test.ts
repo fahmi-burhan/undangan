@@ -152,7 +152,7 @@ test('buat undangan baru dari panel: draf, slug unik & valid, tema bisa diganti'
   const d = (await agent.get(`/api/admin/invitations/${id}`)).body.invitation;
   assert.equal(d.status, 'draf');
   assert.equal(d.theme, 'sage');
-  assert.equal(d.title, 'Fulan & Aisyah');
+  assert.equal(d.title, 'Aisyah & Fulan');
   assert.equal((await request(app).get('/api/i/aisyah-fulan/rsvp/status')).status, 404); // draf tertutup
   assert.equal((await agent.post('/api/admin/invitations').send({ slug: 'aisyah-fulan', groom: 'A', bride: 'B', theme: 'sage' })).status, 409);
   assert.equal((await agent.post('/api/admin/invitations').send({ slug: 'admin', groom: 'A', bride: 'B', theme: 'sage' })).status, 400);
@@ -302,7 +302,7 @@ test('halaman: landing, undangan dengan data & OG per undangan, kelola klien, 40
 
     assert.equal((await request(app).get('/Zahroh-Husein?to=A')).headers.location, '/zahroh-husein?to=A');
     const contoh = await request(app).get('/contoh');
-    assert.match(contoh.text, /Fulan &amp; Fulanah/);
+    assert.match(contoh.text, /Fulanah &amp; Fulan/);
     assert.match(contoh.text, /"themePreview":true/);
     assert.match((await request(app).get('/zahroh-husein/admin')).text, /KELOLA/);
     assert.equal((await request(app).get('/tidak-ada/admin')).status, 404);

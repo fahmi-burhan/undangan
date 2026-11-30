@@ -74,7 +74,7 @@ test('revisi klien 3: akad & walimah satu sesi 07.30-12.00, rangkaian acara + ca
 
 test('revisi klien 3b: nama ditulis "Zahroh & Husein" (mempelai wanita lebih dulu) di semua tempat', () => {
   assert.equal(event.couple.short, 'Zahroh & Husein');
-  assert.equal(event.couple.brideFirst, true);
+  assert.notEqual(event.couple.groomFirst, true, 'bawaan: mempelai wanita lebih dulu');
   assert.equal(event.og.title, 'Undangan Walimah · Zahroh & Husein');
   assert.equal(event.brand.initials, 'Z & H');
   assert.equal(seed.title, 'Zahroh & Husein');

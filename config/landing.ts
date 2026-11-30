@@ -6,7 +6,7 @@
  *
  * - Nama merek: "Undangan by Namla" — nama usaha diambil dari shared/brand.ts (dipakai juga di cap akhir undangan).
  * - Nomor WhatsApp TIDAK ditulis di sini: diisi admin di panel (/admin → Pengaturan).
- * - Harga: 3 paket Rp49rb / Rp99rb / Rp199rb (keputusan pemilik, 27 Nov 2026) — bersaing dengan penyedia syar'i & template
+ * - Harga: 3 paket Rp79rb / Rp99rb / Rp199rb (keputusan pemilik; Sakinah naik dari Rp49rb ke Rp79rb, 30 Nov 2026) — bersaing dengan penyedia syar'i & template
  *   populer (riset: reports/Harga paket undangan digital.md, tidak di-commit). Hanya fitur yang SUDAH ada dicantumkan.
  * - Katalog tema di landing memakai shared/themes.ts + gambar web/src/assets/landing/tema-<id>.webp.
  */
@@ -44,7 +44,7 @@ export const landing = {
     title: 'Undangan yang indah, rapi, dan menjaga adab.',
     lead:
       'Pilih satu dari lima tema bernuansa islami — lengkap dengan ayat Al-Qur\'an, kaligrafi, hingga panduan adab walimah. Tamu cukup membuka tautan, Anda memantau kehadiran dari halaman kelola sendiri.',
-    points: ['Mulai Rp49 ribu', 'Nama tamu tertulis di sampul', 'Tanpa foto pun tetap anggun'],
+    points: ['Mulai Rp79 ribu', 'Nama tamu tertulis di sampul', 'Tanpa foto pun tetap anggun'],
   },
 
   values: [
@@ -92,7 +92,7 @@ export const landing = {
       id: 'sakinah',
       name: 'Sakinah',
       tagline: 'Undangan cantik siap sebar dalam 2 hari.',
-      price: 49_000,
+      price: 79_000,
       introPrice: null,
       introNote: null,
       highlight: false,
