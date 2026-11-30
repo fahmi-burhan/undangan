@@ -82,7 +82,15 @@ const TIME_COL = '6.2rem';
           <img v-if="i > 0" :src="sprig" alt="" aria-hidden="true" v-reveal class="mx-auto my-10 w-36" loading="lazy" />
           <article :aria-labelledby="`sesi-${s.key}`">
             <p lang="ar" dir="rtl" v-reveal:blur class="font-arabic text-[1.8rem] font-bold leading-[1.6] text-ink">{{ s.labelArabic }}</p>
-            <h3 :id="`sesi-${s.key}`" v-reveal:mask="150" class="font-display text-[2.1rem] font-bold leading-tight text-ink">{{ s.label }}</h3>
+            <!-- Nama sesi panjang (mis. "Akad Nikah dan Walimah") dikecilkan agar tetap SATU baris — Revisi Client 3 -->
+            <h3
+              :id="`sesi-${s.key}`"
+              v-reveal:mask="150"
+              class="font-display font-bold leading-tight text-ink"
+              :class="s.label.length > 14 ? 'whitespace-nowrap text-[clamp(0.95rem,5.2vw,1.3rem)]' : 'text-[2.1rem]'"
+            >
+              {{ s.label }}
+            </h3>
             <OrnamentDivider v-reveal="300" width="sm" class="my-3" />
 
             <p v-reveal="400" class="text-[11px] font-bold uppercase tracking-[0.34em] text-ink-soft">{{ date.dayName }}</p>
