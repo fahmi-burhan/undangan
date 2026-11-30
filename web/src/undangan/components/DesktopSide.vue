@@ -10,6 +10,7 @@ import { couplePair, event } from '../invitation.ts';
 import { art } from '../art.ts';
 import { formatLongDate } from '../../../../shared/date.ts';
 import BrandMark from './BrandMark.vue';
+import HeroTitle from './HeroTitle.vue';
 import SideFlower from './SideFlower.vue';
 import Lantern from './Lantern.vue';
 import Butterfly from './Butterfly.vue';
@@ -51,7 +52,7 @@ const dateLong = formatLongDate(first.start, event.timezone);
     <!-- Isi: tengah panel, sedikit ke atas -->
     <div class="absolute inset-0 flex flex-col items-center justify-center px-12 pb-[8vh] text-center">
       <BrandMark decorative class="side-in w-[clamp(84px,8vw,120px)]" style="--d: 0.2s" />
-      <p lang="ar" dir="rtl" class="side-in mt-6 whitespace-nowrap font-arabic text-[clamp(3.4rem,4.6vw,5.2rem)] font-bold leading-[1.4] text-ink" style="--d: 0.45s; text-shadow: 0 2px 10px rgba(248, 247, 244, 0.95)">دعوة زفاف</p>
+      <HeroTitle size="lg" class="side-in mt-8" style="--d: 0.45s" />
       <p class="side-in mt-10 text-xs font-bold uppercase tracking-[0.5em] text-ink-soft" style="--d: 0.7s">The Wedding of</p>
       <p class="side-in mt-3 whitespace-nowrap font-script text-[clamp(3.4rem,6.2vw,6rem)] leading-[1.2] text-ink" style="--d: 0.85s">
         {{ couplePair[0].shortName }}

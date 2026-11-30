@@ -23,6 +23,8 @@
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-script: 'Great Vibes', 'Playfair Display', cursive;
+  /* Judul pembuka berbahasa Indonesia (mis. "Akad Nikah dan Walimatul Urs"): serif klasik, anggun & tetap terbaca. */
+  --font-elegant: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
   --font-arabic: 'Aref Ruqaa', 'Amiri', serif;
   --font-arabic-text: 'Amiri', 'Aref Ruqaa', serif;
 
@@ -253,6 +255,13 @@
 /* Bunga tepi: muncul dari samping → bertahan → sembunyi ke samping (berulang). */
 @keyframes peek-l { 0%, 10% { transform: translateX(-118%); } 30%, 68% { transform: translateX(0); } 90%, 100% { transform: translateX(-118%); } }
 @keyframes peek-r { 0%, 10% { transform: translateX(118%); } 30%, 68% { transform: translateX(0); } 90%, 100% { transform: translateX(118%); } }
+/* Sampul desktop: buket di sudut jendela bergoyang pelan (poros di pangkal bawah), tempo berbeda per buket. */
+.cover-sway { transform-origin: 30% 100%; animation: cover-sway var(--sway-d, 8s) ease-in-out infinite alternate; }
+@keyframes cover-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg) translateY(-3px); } }
+/* Sampul desktop: rangkaian bunga atas lebih lebar dari jendela → kedua ujungnya dipudarkan, tidak terpotong lurus. */
+@media (min-width: 1024px) {
+  .swag-fade { mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%); }
+}
 /* Goyangan untaian bunga samping (poros di tepi layar). */
 .side-sway { animation: side-sway 6.5s ease-in-out infinite alternate; will-change: transform; }
 @keyframes side-sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.6deg) translateY(6px); } }
@@ -304,7 +313,7 @@
   }
   .draw-path { stroke-dashoffset: 0 !important; transition: none !important; }
   .swing { animation-duration: 9s !important; }
-  .sway-b, .sway-t, .bob, .breathe, .side-sway { animation-duration: 14s !important; }
+  .sway-b, .sway-t, .bob, .breathe, .side-sway, .cover-sway { animation-duration: 14s !important; }
   .fly, .ambient-petals, .parallax-slow { display: none !important; }
   .parallax-slow { transform: none !important; }
 }

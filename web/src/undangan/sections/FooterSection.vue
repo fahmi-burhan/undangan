@@ -16,7 +16,8 @@ const date = formatLongDate(event.sessions[0].start, event.timezone);
 
 <template>
   <BandSection tone="paper" from="cream">
-    <footer class="mx-auto max-w-[380px] px-6 pb-12 pt-14 text-center">
+    <!-- relative z-[5]: isi di ATAS gradasi peralihan warna BandSection (sebelumnya tertutup → tampak pudar/kotak coklat) -->
+    <footer class="relative z-[5] mx-auto max-w-[380px] px-6 pb-16 pt-14 text-center">
       <BrandMark v-reveal:zoom class="bob mx-auto h-20 w-auto" />
       <p v-reveal="200" class="mt-4 font-script text-[2.2rem] leading-tight text-ink">{{ event.couple.short }}</p>
       <p v-reveal="300" class="mt-1 text-xs tracking-[0.2em] text-ink-soft">{{ date }}</p>

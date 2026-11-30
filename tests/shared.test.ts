@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { contentSchema, isValidSlug } from '../shared/invitation.ts';
 import { THEMES } from '../shared/themes.ts';
+import { DEFAULT_ORDER, resolveLayout } from '../shared/sections.ts';
 
 const seed = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'seed', 'zahroh-husein', 'invitation.json'), 'utf8'));
 const event = contentSchema.parse(seed.content);
@@ -78,6 +79,35 @@ test('revisi klien 3b: nama ditulis "Zahroh & Husein" (mempelai wanita lebih dul
   assert.equal(event.og.title, 'Undangan Walimah · Zahroh & Husein');
   assert.equal(event.brand.initials, 'Z & H');
   assert.equal(seed.title, 'Zahroh & Husein');
+});
+
+test('revisi klien 4: judul pembuka Indonesia, kalimat undangan, doa, keluarga, hitung mundur setelah adab', () => {
+  assert.equal(event.heroTitle, 'Undangan\nAkad Nikah dan Walimatul Urs');
+  assert.ok(event.opening.lines.includes('Kami mengundang Bpk/Ibu/Sdr/Sdri untuk hadir memberikan doa restu atas pernikahan putra-putri kami:'));
+  assert.ok(!event.opening.lines.some((l) => l.startsWith('Ya Allah, curahkanlah')));
+  assert.match(event.prayer?.arabic ?? '', /بَارَكَ اللَّهُ لَكَ/);
+  assert.equal(event.family?.title, 'Kami yang Berbahagia');
+  const order = resolveLayout(event.layout).map((s) => s.key);
+  assert.ok(order.indexOf('doa') === order.indexOf('mempelai') + 1, 'doa menggantikan posisi hitung mundur (setelah mempelai)');
+  assert.ok(order.indexOf('hitung') > order.indexOf('pemberitahuan'), 'hitung mundur setelah adab');
+  assert.ok(order.indexOf('keluarga') === order.indexOf('acara') + 1, 'kami yang berbahagia di bawah tausiyah');
+});
+
+test('susunan bagian: urutan tersimpan dipakai, kunci ganda/asing dibuang, bagian baru disisipkan di posisi bawaan', () => {
+  assert.deepEqual(resolveLayout(undefined).map((s) => s.key), [...DEFAULT_ORDER]);
+  const saved = [
+    { key: 'rsvp', visible: true },
+    { key: 'ayat', visible: false },
+    { key: 'ayat', visible: true },
+    { key: 'tidak-ada', visible: true },
+  ] as never;
+  const out = resolveLayout(saved);
+  assert.deepEqual(out.slice(0, 2), [{ key: 'rsvp', visible: true }, { key: 'ayat', visible: false }]);
+  assert.equal(out.length, DEFAULT_ORDER.length);
+  assert.equal(new Set(out.map((s) => s.key)).size, DEFAULT_ORDER.length);
+  // 'mempelai' belum tercatat → disisipkan tepat setelah 'ayat' (bagian bawaan sebelumnya)
+  assert.equal(out[2].key, 'mempelai');
+  assert.ok(out.filter((s) => s.key !== 'ayat').every((s) => s.visible));
 });
 
 test('tema: 5 tema unik, warna hex valid, aset ada untuk setiap tema', () => {

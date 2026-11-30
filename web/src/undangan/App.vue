@@ -1,11 +1,12 @@
 <!--
-  web/src/undangan/App.vue — kerangka halaman undangan: sampul → bagian (hero, ayat, mempelai, hitung mundur,
-  waktu & tempat + tausiyah (paralaks), pemberitahuan+adab, wedding gift (bila diisi), RSVP+ucapan) → footer → tombol musik.
+  web/src/undangan/App.vue — kerangka halaman undangan: sampul → hero → bagian-bagian SESUAI SUSUNAN KONTEN
+  (`layout`, diatur di panel: urutan & tampil/sembunyi — lihat shared/sections.ts) → footer → tombol musik.
+  Bagian yang datanya kosong (mis. doa, keluarga, gift) tidak dirender walau "tampil".
   Dipanggil oleh: web/src/undangan/main.ts.
   Memanggil: semua komponen di web/src/undangan/sections/, useGuest.ts, reveal.ts, MusicToggle, PetalBurst, PatternStrip.
 
-  Antar bagian TIDAK ada garis pemisah: warna latar putih ↔ cream berpindah lewat gradasi halus (BandSection `from`),
-  dan hiasan bunga bagian atas/bawah saling bertumpuk melewati batas.
+  Antar bagian TIDAK ada garis pemisah: warna latar putih ↔ cream berpindah lewat gradasi halus. Karena urutan bisa
+  diubah, warna bagian sebelumnya dihitung di sini dan diberikan lewat SectionFrame (bukan ditulis tetap di tiap bagian).
 
   Alur buka undangan:
   1. Klik "Buka Undangan" → onOpen(): kunci scroll dilepas, MUSIK DIPUTAR (masih dalam klik = diizinkan browser),
@@ -15,6 +16,13 @@
 -->
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
+import type { Component } from 'vue';
+import { resolveLayout } from '../../../shared/sections.ts';
+import type { SectionKey } from '../../../shared/sections.ts';
+import type { Tone } from './components/bandContext.ts';
+import SectionFrame from './components/SectionFrame.vue';
+import PrayerSection from './sections/PrayerSection.vue';
+import FamilySection from './sections/FamilySection.vue';
 import { event, fileUrl } from './invitation.ts';
 import { loadGuest } from './composables/useGuest.ts';
 import { startReveals } from '../lib/reveal.ts';
@@ -33,6 +41,24 @@ import MusicToggle from './components/MusicToggle.vue';
 import PetalBurst from './components/PetalBurst.vue';
 import AmbientPetals from './components/AmbientPetals.vue';
 import DesktopSide from './components/DesktopSide.vue';
+
+/** Tiap bagian: komponen, warna latarnya, dan syarat data agar layak tampil. */
+const REGISTRY: Record<SectionKey, { component: Component; tone: Tone; ready: () => boolean }> = {
+  ayat: { component: VerseSection, tone: 'cream', ready: () => true },
+  mempelai: { component: CoupleSection, tone: 'paper', ready: () => true },
+  doa: { component: PrayerSection, tone: 'cream', ready: () => !!event.prayer },
+  hitung: { component: CountdownSection, tone: 'cream', ready: () => true },
+  acara: { component: EventSection, tone: 'paper', ready: () => true },
+  keluarga: { component: FamilySection, tone: 'paper', ready: () => !!event.family },
+  pemberitahuan: { component: NoticeSection, tone: 'cream', ready: () => !!(event.notice || event.etiquette) },
+  gift: { component: GiftSection, tone: 'paper', ready: () => !!event.gift },
+  rsvp: { component: RsvpSection, tone: 'cream', ready: () => true },
+};
+const HERO_TONE: Tone = 'paper';
+const shown = resolveLayout(event.layout)
+  .filter((s) => s.visible && REGISTRY[s.key].ready())
+  .map((s, i, all) => ({ key: s.key, ...REGISTRY[s.key], from: i === 0 ? HERO_TONE : REGISTRY[all[i - 1].key].tone }));
+const footerFrom: Tone = shown.at(-1)?.tone ?? HERO_TONE;
 
 const opened = ref(false);
 const coverVisible = ref(true);
@@ -95,14 +121,12 @@ async function onGone() {
     class="relative z-[2] mx-auto w-full max-w-[480px] overflow-x-clip shadow-[0_0_60px_rgba(30,32,34,0.08)] outline-none lg:mr-0 lg:shadow-[-24px_0_60px_rgba(30,32,34,0.14)]"
   >
     <HeroSection />
-    <VerseSection />
-    <CoupleSection />
-    <CountdownSection />
-    <EventSection />
-    <NoticeSection v-if="event.notice || event.etiquette" />
-    <GiftSection v-if="event.gift" />
-    <RsvpSection />
-    <FooterSection />
+    <SectionFrame v-for="s in shown" :key="s.key" :from="s.from">
+      <component :is="s.component" />
+    </SectionFrame>
+    <SectionFrame :from="footerFrom">
+      <FooterSection />
+    </SectionFrame>
   </main>
 
   <MusicToggle v-if="event.music" ref="music" :src="fileUrl(event.music.file)" :title="event.music.title" :visible="opened" />

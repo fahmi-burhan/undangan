@@ -21,6 +21,7 @@ import BrandMark from '../components/BrandMark.vue';
 import SideFlower from '../components/SideFlower.vue';
 import { art } from '../art.ts';
 const swagTop = art('swag-top');
+const bouquet = art('bouquet');
 const backdrop = art('backdrop');
 const mosque = art('mosque');
 const sparkle = art('sparkle');
@@ -72,7 +73,7 @@ function open() {
     <div class="pointer-events-none absolute inset-x-[30px] bottom-[15px] top-[35px] rounded-b-[20px] rounded-t-[999px] border border-line/50" aria-hidden="true" />
 
     <!-- Bunga menggantung di atas + lampion berayun -->
-    <img :src="swagTop" alt="" aria-hidden="true" class="pointer-events-none absolute left-1/2 top-0 w-[118%] max-w-none -translate-x-1/2 select-none" style="animation: rise-in 1.2s var(--ease-soft) 0.2s both" />
+    <img :src="swagTop" alt="" aria-hidden="true" class="swag-fade pointer-events-none absolute left-1/2 top-0 w-[118%] max-w-none -translate-x-1/2 select-none lg:w-[150%]" style="animation: rise-in 1.2s var(--ease-soft) 0.2s both" />
     <Lantern class="left-[7%] top-[46px] z-10" :size="46" />
     <Lantern class="right-[7%] top-[46px] z-10" :size="40" :delay="-2" />
     <img :src="sparkle" alt="" aria-hidden="true" class="twinkle pointer-events-none absolute left-[27%] top-[19%] z-10 w-4" />
@@ -117,10 +118,17 @@ function open() {
       </button>
     </div>
 
-    <SideFlower side="left" top="12%" always />
-    <SideFlower side="right" top="30%" always :delay="250" />
-    <SideFlower side="left" top="52%" always :delay="150" />
-    <SideFlower side="right" top="70%" always :delay="350" />
+    <!-- Ponsel: untaian bunga di tepi layar. Desktop: diganti buket miring di sudut jendela (lebih alami, tidak terpotong). -->
+    <SideFlower class="lg:hidden" side="left" top="12%" always />
+    <SideFlower class="lg:hidden" side="right" top="30%" always :phase="5" />
+    <SideFlower class="lg:hidden" side="left" top="52%" always :phase="9" />
+    <SideFlower class="lg:hidden" side="right" top="70%" always :phase="3" />
+    <div class="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true" style="animation: rise-in 1.4s var(--ease-soft) 0.4s both">
+      <div class="absolute -left-[170px] bottom-[-26px] w-[380px] -rotate-[7deg]"><img :src="bouquet" alt="" class="cover-sway w-full" style="--sway-d: 9s" /></div>
+      <div class="absolute -left-[78px] top-[34%] w-[170px] rotate-[-28deg]"><img :src="bouquet" alt="" class="cover-sway w-full opacity-90" style="--sway-d: 7s; animation-delay: -2s" /></div>
+      <div class="absolute -right-[160px] bottom-[-40px] w-[350px] rotate-[9deg]"><div class="-scale-x-100"><img :src="bouquet" alt="" class="cover-sway w-full" style="--sway-d: 10s; animation-delay: -4s" /></div></div>
+      <div class="absolute -right-[96px] top-[54%] w-[150px] rotate-[24deg]"><div class="-scale-x-100"><img :src="bouquet" alt="" class="cover-sway w-full opacity-90" style="--sway-d: 8s; animation-delay: -1s" /></div></div>
+    </div>
     <Butterfly class="left-[16%] top-[34%] z-10" :size="24" :fx="60" :fy="-40" :duration="12" />
     <Butterfly class="right-[14%] top-[62%] z-10" :size="20" :fx="-50" :fy="-60" :duration="10" :delay="-3" />
     </div>

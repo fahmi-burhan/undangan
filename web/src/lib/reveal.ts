@@ -26,25 +26,42 @@ const VARIANTS: Record<string, string> = {
 
 let started = false;
 const pending = new Set<Element>();
+/** Elemen yang sedang diamati (belum muncul). */
+const watching = new Set<Element>();
 
 const observer =
   typeof window !== 'undefined' && 'IntersectionObserver' in window
     ? new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-in');
-              observer?.unobserve(entry.target);
-            }
+            if (entry.isIntersecting) show(entry.target);
           }
         },
         { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
       )
     : null;
 
+function show(el: Element) {
+  el.classList.add('is-in');
+  observer?.unobserve(el);
+  watching.delete(el);
+}
+
 function watch(el: Element) {
-  if (observer) observer.observe(el);
-  else el.classList.add('is-in'); // browser sangat tua: langsung tampil
+  if (!observer) return el.classList.add('is-in'); // browser sangat tua: langsung tampil
+  watching.add(el);
+  observer.observe(el);
+}
+
+/**
+ * Elemen di dasar halaman (mis. cap pembuat di footer) tidak pernah melewati batas bawah -8% karena halaman
+ * sudah tidak bisa digulir lagi → saat scroll mentok di bawah, munculkan semua yang sudah terlihat di layar.
+ */
+function revealAtEnd() {
+  if (!watching.size) return;
+  const doc = document.documentElement;
+  if (window.scrollY + window.innerHeight < doc.scrollHeight - 4) return;
+  for (const el of [...watching]) if (el.getBoundingClientRect().top < window.innerHeight) show(el);
 }
 
 export const vReveal: Directive<HTMLElement, number | undefined> = {
@@ -56,6 +73,7 @@ export const vReveal: Directive<HTMLElement, number | undefined> = {
   },
   unmounted(el) {
     pending.delete(el);
+    watching.delete(el);
     observer?.unobserve(el);
   },
 };
@@ -66,4 +84,5 @@ export function startReveals() {
   started = true;
   for (const el of pending) watch(el);
   pending.clear();
+  window.addEventListener('scroll', revealAtEnd, { passive: true });
 }

@@ -18,7 +18,16 @@ import Lantern from '../components/Lantern.vue';
 import Motes from '../components/Motes.vue';
 import OrnamentDivider from '../components/OrnamentDivider.vue';
 import BrandMark from '../components/BrandMark.vue';
+import HeroTitle from '../components/HeroTitle.vue';
 import { art } from '../art.ts';
+
+/** Judul pembuka untuk pembaca layar (baris digabung). */
+const heroLabel =
+  (event.heroTitle ?? '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join(' ') || 'Undangan pernikahan';
 const backdrop = art('backdrop');
 const swagTop = art('swag-top');
 const mosque = art('mosque');
@@ -52,24 +61,14 @@ const sparkle = art('sparkle');
     <div class="relative z-[7] flex flex-1 flex-col items-center px-5 pb-24 pt-[19svh] text-center">
       <!-- Logo inisial (sama dengan sampul) di atas kaligrafi — Revisi Client 2 -->
       <BrandMark v-reveal:zoom decorative class="mb-10 w-[min(30%,118px)]" />
-      <!-- Kaligrafi "دعوة زفاف" (undangan pernikahan): teks ber-font Aref Ruqaa agar huruf TERSAMBUNG, lurus satu baris
-           (Revisi Client 3 — SVG lama dari opentype.js tidak menyambung huruf Arab sehingga tampak terpisah per huruf) -->
-      <h2 class="sr-only">Undangan pernikahan</h2>
-      <p
-        v-reveal:rtl="300"
-        lang="ar"
-        dir="rtl"
-        aria-hidden="true"
-        class="select-none whitespace-nowrap font-arabic text-[clamp(3rem,15vw,4.1rem)] font-bold leading-[1.4] text-ink"
-        style="text-shadow: 0 2px 8px rgba(248, 247, 244, 0.9)"
-      >
-        دعوة زفاف
-      </p>
+      <!-- Judul pembuka: teks dari konten (Revisi Client 4) atau kaligrafi "دعوة زفاف" bila kosong -->
+      <h2 class="sr-only">{{ heroLabel }}</h2>
+      <HeroTitle v-reveal:blur="300" aria-hidden="true" class="mb-12" />
 
       <h1
         id="beranda-nama"
         v-reveal:mask="500"
-        class="mt-16 whitespace-nowrap font-script text-[clamp(2.5rem,13.2vw,3.5rem)] leading-[1.3] text-ink"
+        class="mt-14 whitespace-nowrap font-script text-[clamp(2.5rem,13.2vw,3.5rem)] leading-[1.3] text-ink"
       >
         {{ couplePair[0].shortName }}
         <span class="font-display text-[0.5em] italic text-ink-soft">&amp;</span>

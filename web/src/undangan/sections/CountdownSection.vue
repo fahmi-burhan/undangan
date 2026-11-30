@@ -47,8 +47,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="relative rounded-[2rem] bg-paper/92 px-6 py-10 shadow-[0_14px_44px_rgba(30,32,34,0.14)] ring-1 ring-line/35">
         <div class="pointer-events-none absolute inset-[7px] rounded-[1.6rem] border border-line/40" aria-hidden="true" />
         <div class="relative">
-          <SectionLabel script="Hari Bahagia" text="Menuju Akad Nikah" />
-          <h2 id="hitung-judul" class="sr-only">Hitung mundur menuju akad nikah</h2>
+          <SectionLabel script="Hari Bahagia" :text="`Menuju ${event.sessions[0].label}`" />
+          <h2 id="hitung-judul" class="sr-only">Hitung mundur menuju {{ event.sessions[0].label }}</h2>
           <div v-if="!done" v-reveal:zoom="200" class="mx-auto grid max-w-[300px] grid-cols-4 gap-2" role="timer" aria-live="off">
             <div
               v-for="unit in [

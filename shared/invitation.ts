@@ -14,6 +14,7 @@
  */
 import { z } from 'zod';
 import { ETIQUETTE_ICONS } from './invitation-text.ts';
+import { SECTION_KEYS } from './sections.ts';
 
 // Dipakai ulang panel tanpa ikut membawa Zod ke browser (lihat invitation-text.ts).
 export { DEFAULT_WA_TEMPLATE, ETIQUETTE_ICONS, WA_TEMPLATE_MAX, WA_VARIABLES, fillWaTemplate } from './invitation-text.ts';
@@ -48,6 +49,12 @@ export const sessionSchema = z
 
 
 export const contentSchema = z.object({
+  /**
+   * Judul bagian pembuka (di bawah logo). Kosong/tidak ada = kaligrafi Arab "دعوة زفاف".
+   * Beberapa baris: baris pertama label kecil berhuruf kapital, sisanya judul besar (mis. "Undangan
+Akad Nikah dan Walimatul Urs").
+   */
+  heroTitle: text(120).optional(),
   /** Label di sampul (huruf kapital semua). */
   title: req(40, 'Judul sampul'),
   /** Label untuk pratinjau tautan, pesan WhatsApp & panel. */
@@ -72,6 +79,16 @@ export const contentSchema = z.object({
       items: z.array(z.object({ time: req(20, 'Jam rangkaian acara'), text: req(80, 'Kegiatan'), emphasis: z.boolean().optional() })).min(1).max(12),
       note: text(300),
     })
+    .nullable()
+    .optional(),
+  /** Doa untuk kedua mempelai (bagian "doa"). */
+  prayer: z
+    .object({ label: text(60), arabic: text(500), translation: text(500), source: text(120) })
+    .nullable()
+    .optional(),
+  /** "Kami yang Berbahagia": nama keluarga pihak wanita & pria (bagian "keluarga"); kedua mempelai di bawahnya. */
+  family: z
+    .object({ title: text(60), bride: z.array(text(120)).max(12), groom: z.array(text(120)).max(12) })
     .nullable()
     .optional(),
   speakers: z.object({ label: req(40, 'Judul tausiyah'), names: z.array(req(80, 'Nama pengisi')).min(1).max(6) }).nullable(),
@@ -112,6 +129,8 @@ export const contentSchema = z.object({
     .nullable(),
   /** Musik latar: nama berkas di folder publik. null = tanpa musik. */
   music: z.object({ file: fileName, title: text(80), credit: text(80) }).nullable(),
+  /** Urutan & tampil/sembunyi bagian (lihat shared/sections.ts). Tidak ada = urutan bawaan. */
+  layout: z.array(z.object({ key: z.enum(SECTION_KEYS), visible: z.boolean() })).max(20).optional(),
   /** true = cap "Undangan digital oleh Namla" di akhir undangan TIDAK ditampilkan (bawaan: tampil). */
   hideCredit: z.boolean().optional(),
   /** Teks pratinjau tautan. Gambarnya: berkas og.jpg di folder publik (dibuat dari panel). */

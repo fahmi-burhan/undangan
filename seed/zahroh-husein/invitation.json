@@ -7,6 +7,7 @@
   "defaultMaxPax": 2,
   "wishesMode": "langsung",
   "content": {
+    "heroTitle": "Undangan\nAkad Nikah dan Walimatul Urs",
     "title": "Wedding Invitation",
     "titleId": "Undangan Walimah",
     "brand": {
@@ -66,6 +67,21 @@
       ],
       "note": "Mohon memperhatikan jadwal acara, karena in syaa Allah fokus acara ada pada Akad dan Kajian Nasihat Pernikahan."
     },
+    "prayer": {
+      "label": "Doa untuk Kedua Mempelai",
+      "arabic": "بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
+      "translation": "Semoga Allah memberkahimu (dalam suka) dan memberkahimu (dalam duka), serta mengumpulkan kalian berdua dalam kebaikan.",
+      "source": "HR. Abu Dawud no. 2130 & At-Tirmidzi no. 1091"
+    },
+    "family": {
+      "title": "Kami yang Berbahagia",
+      "bride": [
+        "Keluarga Besar Bapak Abdul Fanani"
+      ],
+      "groom": [
+        "Keluarga Besar Bapak Buradin"
+      ]
+    },
     "speakers": {
       "label": "Pengisi Tausiyah",
       "names": [
@@ -87,7 +103,7 @@
       "lines": [
         "Alhamdulillah, segala puji hanya milik Allah swt yang telah menciptakan makhluk-Nya berpasang-pasangan.",
         "Shalawat salam semoga tercurah kepada Baginda Nabi Muhammad saw.",
-        "Ya Allah, curahkanlah ridho-Mu untuk mengiringi pernikahan putra putri kami:"
+        "Kami mengundang Bpk/Ibu/Sdr/Sdri untuk hadir memberikan doa restu atas pernikahan putra-putri kami:"
       ]
     },
     "verse": {
@@ -161,6 +177,44 @@
     "og": {
       "title": "Undangan Walimah · Zahroh & Husein",
       "description": "Ahad, 27 Desember 2026 · Masjid Raya Al-Muttaqin, Kota Bogor"
-    }
+    },
+    "layout": [
+      {
+        "key": "ayat",
+        "visible": true
+      },
+      {
+        "key": "mempelai",
+        "visible": true
+      },
+      {
+        "key": "doa",
+        "visible": true
+      },
+      {
+        "key": "acara",
+        "visible": true
+      },
+      {
+        "key": "keluarga",
+        "visible": true
+      },
+      {
+        "key": "pemberitahuan",
+        "visible": true
+      },
+      {
+        "key": "hitung",
+        "visible": true
+      },
+      {
+        "key": "gift",
+        "visible": true
+      },
+      {
+        "key": "rsvp",
+        "visible": true
+      }
+    ]
   }
 }

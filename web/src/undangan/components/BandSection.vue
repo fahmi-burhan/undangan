@@ -13,7 +13,8 @@
   menjadikan section sebagai scroll container (dibutuhkan oleh latar `sticky` di bagian panjang).
 -->
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
+import { BAND_FROM } from './bandContext.ts';
 import { activeTheme } from '../art.ts';
 
 // Warna latar sesuai tema (sama dengan .paper / .paper-band di main.css lewat variabel CSS tema).
@@ -30,7 +31,10 @@ const props = withDefaults(
 
 const ramp = (color: string, dir: 'to bottom' | 'to top') =>
   `linear-gradient(${dir}, ${STOPS.map(([p, a]) => `${color}${a} ${p}%`).join(', ')})`;
-const topGradient = computed(() => (props.from && props.from !== props.tone ? ramp(COLORS[props.from], 'to bottom') : ''));
+// Urutan bagian bisa diatur di panel → warna bagian SEBELUMNYA diberikan App lewat provide (SectionFrame); prop `from` hanya cadangan.
+const injectedFrom = inject(BAND_FROM, undefined);
+const from = computed(() => injectedFrom ?? props.from);
+const topGradient = computed(() => (from.value && from.value !== props.tone ? ramp(COLORS[from.value], 'to bottom') : ''));
 const bottomGradient = computed(() => (props.fade ? ramp(COLORS[props.tone], 'to top') : ''));
 </script>
 
