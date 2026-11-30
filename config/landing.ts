@@ -2,14 +2,16 @@
  * config/landing.ts — SEMUA teks & paket landing page penjualan (alamat: /).
  *
  * Dipanggil oleh: web/src/landing/*.vue.
- * Memanggil: tidak ada (data murni).
+ * Memanggil: shared/brand.ts.
  *
- * - Nama merek sementara "Undangan" (pemilik akan menggantinya saat pindah ke domain .id) → cukup ubah `brand`.
+ * - Nama merek: "Undangan by Namla" — nama usaha diambil dari shared/brand.ts (dipakai juga di cap akhir undangan).
  * - Nomor WhatsApp TIDAK ditulis di sini: diisi admin di panel (/admin → Pengaturan).
  * - Harga: 3 paket Rp49rb / Rp99rb / Rp199rb (keputusan pemilik, 27 Nov 2026) — bersaing dengan penyedia syar'i & template
  *   populer (riset: reports/Harga paket undangan digital.md, tidak di-commit). Hanya fitur yang SUDAH ada dicantumkan.
  * - Katalog tema di landing memakai shared/themes.ts + gambar web/src/assets/landing/tema-<id>.webp.
  */
+
+import { BRAND } from '../shared/brand.ts';
 
 export interface LandingPackage {
   id: string;
@@ -25,11 +27,14 @@ export interface LandingPackage {
 }
 
 export const landing = {
+  /** Logo: "Undangan" (huruf sambung) + "by Namla" (kapital kecil). */
   brand: 'Undangan',
+  brandBy: `by ${BRAND.name}`,
+  company: BRAND.name,
   brandTagline: 'Undangan Pernikahan Digital',
 
   seo: {
-    title: 'Undangan · Undangan Pernikahan Digital Islami, Desain Eksklusif',
+    title: `${BRAND.product} · Undangan Pernikahan Digital Islami, Desain Eksklusif`,
     description:
       'Undangan walimah online dengan desain eksklusif bernuansa islami: nama tamu personal, ayat Al-Qur\'an, RSVP & ucapan tersimpan, konsep adab walimah dan infishal, panel admin daftar tamu.',
   },

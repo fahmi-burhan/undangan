@@ -36,7 +36,7 @@ const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.or
   <rect width="1200" height="630" fill="#F8F7F4"/>
   <rect x="0" y="0" width="1200" height="630" fill="url(#g)"/>
   <defs><radialGradient id="g" cx="0.85" cy="0.1" r="0.8"><stop offset="0" stop-color="#EFE7DD"/><stop offset="1" stop-color="#F8F7F4" stop-opacity="0"/></radialGradient></defs>
-  <text x="72" y="150" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="6" fill="#4A4F52">${esc(landing.brandTagline.toUpperCase())}</text>
+  <text x="72" y="150" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="6" fill="#4A4F52">${esc(`${landing.brand} ${landing.brandBy}`.toUpperCase())}</text>
   <g font-family="Georgia, 'Times New Roman', serif" font-weight="700" fill="#1E2022">
     <text x="70" y="250" font-size="50">Undangan yang indah,</text>
     <text x="70" y="314" font-size="50">rapi, dan menjaga adab.</text>
