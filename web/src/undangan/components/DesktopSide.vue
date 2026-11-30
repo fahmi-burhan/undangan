@@ -14,7 +14,6 @@ import SideFlower from './SideFlower.vue';
 import Lantern from './Lantern.vue';
 import Butterfly from './Butterfly.vue';
 import Motes from './Motes.vue';
-import calligraphy from '../../assets/brand/daawa-zifaf.svg';
 
 defineProps<{ opened: boolean }>();
 
@@ -52,7 +51,7 @@ const dateLong = formatLongDate(first.start, event.timezone);
     <!-- Isi: tengah panel, sedikit ke atas -->
     <div class="absolute inset-0 flex flex-col items-center justify-center px-12 pb-[8vh] text-center">
       <BrandMark decorative class="side-in w-[clamp(84px,8vw,120px)]" style="--d: 0.2s" />
-      <img :src="calligraphy" alt="" class="side-in mt-8 w-[clamp(220px,22vw,340px)]" style="--d: 0.45s; filter: drop-shadow(0 2px 10px rgba(248, 247, 244, 0.95))" />
+      <p lang="ar" dir="rtl" class="side-in mt-6 whitespace-nowrap font-arabic text-[clamp(3.4rem,4.6vw,5.2rem)] font-bold leading-[1.4] text-ink" style="--d: 0.45s; text-shadow: 0 2px 10px rgba(248, 247, 244, 0.95)">دعوة زفاف</p>
       <p class="side-in mt-10 text-xs font-bold uppercase tracking-[0.5em] text-ink-soft" style="--d: 0.7s">The Wedding of</p>
       <p class="side-in mt-3 whitespace-nowrap font-script text-[clamp(3.4rem,6.2vw,6rem)] leading-[1.2] text-ink" style="--d: 0.85s">
         {{ event.couple.groom.shortName }}

@@ -35,25 +35,41 @@
     "timezoneLabel": "WIB",
     "sessions": [
       {
-        "key": "akad",
-        "label": "Akad Nikah",
-        "labelArabic": "عقد الزواج",
-        "start": "2026-12-27T07:00:00+07:00",
-        "end": "2026-12-27T09:30:00+07:00"
-      },
-      {
-        "key": "walimah",
-        "label": "Walimah",
-        "labelArabic": "وليمة العرس",
-        "start": "2026-12-27T10:00:00+07:00",
-        "end": "2026-12-27T13:30:00+07:00"
+        "key": "acara",
+        "label": "Akad Nikah dan Walimah",
+        "labelArabic": "عقد الزواج ووليمة العرس",
+        "start": "2026-12-27T07:30:00+07:00",
+        "end": "2026-12-27T12:00:00+07:00"
       }
     ],
+    "rundown": {
+      "title": "Rangkaian Acara",
+      "items": [
+        {
+          "time": "07.30 - 08.00",
+          "text": "Pembukaan"
+        },
+        {
+          "time": "08.00 - 09.00",
+          "text": "Prosesi Akad",
+          "emphasis": true
+        },
+        {
+          "time": "09.00 - 10.00",
+          "text": "Kajian Nasihat Pernikahan",
+          "emphasis": true
+        },
+        {
+          "time": "10.00 - 12.00",
+          "text": "Ramah Tamah"
+        }
+      ],
+      "note": "Mohon memperhatikan jadwal acara, karena in syaa Allah fokus acara ada pada Akad dan Kajian Nasihat Pernikahan."
+    },
     "speakers": {
       "label": "Pengisi Tausiyah",
       "names": [
-        "Dr. Ir. Rahmat Kurnia, M.Si.",
-        "Fulan"
+        "Dr. Ir. Rahmat Kurnia, M.Si."
       ]
     },
     "venue": {
@@ -95,7 +111,7 @@
     },
     "notice": {
       "title": "Pemberitahuan Penting",
-      "concept": "Konsep Walimah",
+      "concept": "Konsep Acara",
       "arabic": "الانفصال التام",
       "transliteration": "Al-Infishāl at-Tām",
       "paragraphs": [

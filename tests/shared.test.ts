@@ -32,10 +32,9 @@ test('cleanMessage: rapikan baris kosong & batasi 500 karakter', () => {
 });
 
 test('format tanggal memakai zona acara & nama hari "Ahad"', () => {
-  const [akad, walimah] = event.sessions;
-  assert.equal(formatLongDate(akad.start, event.timezone), 'Ahad, 27 Desember 2026');
-  assert.equal(formatTime(akad.start, event.timezone, 'WIB'), '07.00 WIB');
-  assert.equal(formatTime(walimah.start, event.timezone, 'WIB'), '10.00 WIB');
+  const [acara] = event.sessions;
+  assert.equal(formatLongDate(acara.start, event.timezone), 'Ahad, 27 Desember 2026');
+  assert.equal(formatTime(acara.start, event.timezone, 'WIB'), '07.30 WIB');
   assert.equal(formatDateTime(seed.rsvpCloseAt, event.timezone, 'WIB'), 'Ahad, 3 Januari 2027 · 23.59 WIB');
   // Instan yang sama ditulis dalam UTC tetap tampil sebagai jam WIB.
   assert.equal(formatTime('2026-12-27T00:00:00Z', event.timezone, 'WIB'), '07.00 WIB');
@@ -44,30 +43,33 @@ test('format tanggal memakai zona acara & nama hari "Ahad"', () => {
 test('data acara: sesi berurutan, tanggal valid', () => {
   const starts = event.sessions.map((s) => Date.parse(s.start));
   assert.ok(starts.every((t) => !Number.isNaN(t)));
-  assert.ok(starts[0] < starts[1]);
-});
-
-test('revisi klien 1: jam Akad 07.00-09.30 dan Walimah 10.00-13.30 WIB, berurutan tanpa tumpang tindih', () => {
-  const [akad, walimah] = event.sessions;
-  const range = (s: { start: string; end: string }) =>
-    `${formatTime(s.start, event.timezone, 'WIB')} - ${formatTime(s.end, event.timezone, 'WIB')}`;
-  assert.equal(range(akad), '07.00 WIB - 09.30 WIB');
-  assert.equal(range(walimah), '10.00 WIB - 13.30 WIB');
-  assert.ok(Date.parse(akad.end) <= Date.parse(walimah.start));
+  assert.ok(starts.every((t, i) => i === 0 || starts[i - 1] < t));
   assert.ok(event.sessions.every((s) => Date.parse(s.end) > Date.parse(s.start)));
 });
 
-test('revisi klien 2: gift dihapus, RSVP tutup sepekan setelah hari H, nama Azzahroh, judul sesi berbahasa Arab', () => {
+test('revisi klien 2: gift dihapus, RSVP tutup sepekan setelah hari H, nama Azzahroh', () => {
   assert.equal(event.gift, null);
   const lastSession = Math.max(...event.sessions.map((s) => Date.parse(s.end)));
   const close = Date.parse(seed.rsvpCloseAt);
   assert.ok(close > lastSession, 'RSVP masih terbuka saat hari H');
   assert.ok(close - lastSession <= 8 * 24 * 3600 * 1000, 'ditutup sekitar sepekan setelah hari H');
   assert.equal(event.couple.bride.fullName, 'Nushoibah Azzahroh');
-  assert.deepEqual(event.sessions.map((s) => s.labelArabic), ['عقد الزواج', 'وليمة العرس']);
-  assert.equal(event.notice?.concept, 'Konsep Walimah');
-  assert.deepEqual(event.speakers?.names, ['Dr. Ir. Rahmat Kurnia, M.Si.', 'Fulan']);
   assert.match(event.venue.mapsUrl, /^https:\/\/maps\.app\.goo\.gl\//);
+});
+
+test('revisi klien 3: akad & walimah satu sesi 07.30-12.00, rangkaian acara + catatan, konsep acara, satu pemateri', () => {
+  assert.equal(event.sessions.length, 1);
+  const [acara] = event.sessions;
+  assert.equal(acara.label, 'Akad Nikah dan Walimah');
+  assert.equal(acara.labelArabic, 'عقد الزواج ووليمة العرس');
+  assert.equal(`${formatTime(acara.start, event.timezone, 'WIB')} - ${formatTime(acara.end, event.timezone, 'WIB')}`, '07.30 WIB - 12.00 WIB');
+  assert.deepEqual(
+    event.rundown?.items.map((i) => `${i.time} ${i.text}`),
+    ['07.30 - 08.00 Pembukaan', '08.00 - 09.00 Prosesi Akad', '09.00 - 10.00 Kajian Nasihat Pernikahan', '10.00 - 12.00 Ramah Tamah'],
+  );
+  assert.match(event.rundown?.note ?? '', /fokus acara ada pada Akad dan Kajian Nasihat Pernikahan/);
+  assert.equal(event.notice?.concept, 'Konsep Acara');
+  assert.deepEqual(event.speakers?.names, ['Dr. Ir. Rahmat Kurnia, M.Si.']);
 });
 
 test('tema: 5 tema unik, warna hex valid, aset ada untuk setiap tema', () => {

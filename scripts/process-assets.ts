@@ -10,7 +10,7 @@
  *
  * Cara kerja: latar gambar dibuang dengan mengubah selisih terang → transparansi (alpha), lalu warnanya
  * diganti hitam #1E2022 sesuai permintaan klien (tulisan hitam). Kaligrafi "دعوة زفاف" TIDAK dari gambar:
- * dibuat sendiri sebagai vektor oleh scripts/generate-calligraphy.ts.
+ * ditulis sebagai teks ber-font Aref Ruqaa di HeroSection.vue / DesktopSide.vue.
  */
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';

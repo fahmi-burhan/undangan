@@ -1,6 +1,6 @@
 <!--
   web/src/admin/ContentEditor.vue — tab "Konten": SEMUA teks undangan diatur dari sini (disimpan di database).
-  Bagian: Umum & sampul · Mempelai · Jadwal acara · Tempat · Pembuka · Ayat · Tausiyah · Konsep walimah ·
+  Bagian: Umum & sampul · Mempelai · Jadwal acara · Rangkaian acara · Tempat · Pembuka · Ayat · Tausiyah · Konsep walimah ·
           Adab · Wedding gift · Musik.  Bagian opsional bisa dimatikan (tidak tampil di undangan).
   Dipanggil oleh: InvitationView.vue (hanya admin utama).
   Memanggil: session.ts (GET/PUT /api/admin/invitations/:id/content, GET …/files), LinesField.vue,
@@ -55,8 +55,9 @@ async function load() {
 }
 onMounted(load);
 
-type Optional = 'speakers' | 'notice' | 'etiquette' | 'gift' | 'music';
+type Optional = 'rundown' | 'speakers' | 'notice' | 'etiquette' | 'gift' | 'music';
 const DEFAULTS: Record<Optional, () => unknown> = {
+  rundown: () => ({ title: 'Rangkaian Acara', items: [{ time: '', text: '' }], note: '' }),
   speakers: () => ({ label: 'Pengisi Tausiyah', names: [''] }),
   notice: () => ({ title: 'Pemberitahuan Penting', concept: 'Konsep Walimah', arabic: '', transliteration: '', paragraphs: [''], pointsTitle: 'Yang perlu diketahui:', points: [], closing: '' }),
   etiquette: () => ({ title: 'Adab Menghadiri Walimah', items: [{ icon: 'utensils', text: '' }] }),
@@ -105,6 +106,13 @@ async function save() {
     error.value = r.error;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+}
+
+function addRundownItem() {
+  c.value?.rundown?.items.push({ time: '', text: '' });
+}
+function removeRundownItem(i: number) {
+  c.value?.rundown?.items.splice(i, 1);
 }
 
 const fieldset = [card, 'p-5'];
@@ -179,6 +187,23 @@ const row = 'mt-3 grid gap-3 sm:grid-cols-2';
         </div>
       </div>
       <button v-if="c.sessions.length < 4" type="button" :class="[btn.outline, 'mt-3']" @click="addSession"><Plus class="size-4" aria-hidden="true" /> Tambah sesi</button>
+    </fieldset>
+
+    <!-- Rangkaian acara (susunan kegiatan per jam) -->
+    <fieldset :class="fieldset">
+      <legend class="-ml-1 rounded-full bg-ink px-4 py-1.5 font-display text-[15px] font-bold tracking-wide text-paper shadow-sm">Rangkaian acara</legend>
+      <label class="flex items-center gap-2 text-sm font-bold"><input name="tampil-rundown" type="checkbox" class="accent-ink" :checked="!!c.rundown" @change="toggle('rundown', ($event.target as HTMLInputElement).checked)" /> Tampilkan (susunan kegiatan per jam, di bawah waktu &amp; tempat)</label>
+      <template v-if="c.rundown">
+        <label :class="[label, 'mt-3 max-w-sm']">Judul<input name="c-rundown-title" v-model="c.rundown.title" :class="[input, 'mt-1.5']" placeholder="Rangkaian Acara" /></label>
+        <div v-for="(it, i) in c.rundown.items" :key="i" class="mt-3 grid items-end gap-3 sm:grid-cols-[10rem_1fr_auto_auto]">
+          <label :class="label">Jam<input name="r-time" v-model="it.time" :class="[input, 'mt-1.5']" placeholder="07.30 - 08.00" /></label>
+          <label :class="label">Kegiatan<input name="r-text" v-model="it.text" :class="[input, 'mt-1.5']" placeholder="Pembukaan" /></label>
+          <label class="flex items-center gap-2 pb-2.5 text-sm"><input name="r-emphasis" v-model="it.emphasis" type="checkbox" class="accent-ink" /> Acara inti</label>
+          <button v-if="c.rundown.items.length > 1" type="button" :class="[btn.ghost, 'mb-1']" @click="removeRundownItem(i)"><Trash2 class="size-3.5" aria-hidden="true" /> Hapus</button>
+        </div>
+        <button v-if="c.rundown.items.length < 12" type="button" :class="[btn.outline, 'mt-3']" @click="addRundownItem"><Plus class="size-4" aria-hidden="true" /> Tambah kegiatan</button>
+        <label :class="[label, 'mt-4']">Catatan (opsional)<textarea name="c-rundown-note" v-model="c.rundown.note" rows="2" :class="[input, 'mt-1.5']" placeholder="Mohon memperhatikan jadwal acara …" /></label>
+      </template>
     </fieldset>
 
     <!-- Tempat -->

@@ -3,7 +3,7 @@
   lurus tanpa hiasan hati (Revisi Client 2), lalu nama panggilan (script). Tanpa tanggal. Ramai dan bergerak: lampion berayun, burung melintas,
   bulan sabit melayang, bintang berkelip, kupu-kupu, masjid & hamparan bunga bergoyang di dasar.
   Dipanggil oleh: App.vue.
-  Memanggil: invitation.ts (konten undangan), assets/brand/daawa-zifaf.svg (kaligrafi vektor buatan sendiri, lihat scripts/generate-calligraphy.ts), Birds, Lantern, Butterfly.
+  Memanggil: invitation.ts (konten undangan), font Aref Ruqaa (kaligrafi دعوة زفاف), Birds, Lantern, Butterfly.
 -->
 <script setup lang="ts">
 import { ChevronDown } from 'lucide-vue-next';
@@ -17,7 +17,6 @@ import Butterfly from '../components/Butterfly.vue';
 import Lantern from '../components/Lantern.vue';
 import Motes from '../components/Motes.vue';
 import OrnamentDivider from '../components/OrnamentDivider.vue';
-import calligraphy from '../../assets/brand/daawa-zifaf.svg';
 import BrandMark from '../components/BrandMark.vue';
 import { art } from '../art.ts';
 const backdrop = art('backdrop');
@@ -53,16 +52,19 @@ const sparkle = art('sparkle');
     <div class="relative z-[7] flex flex-1 flex-col items-center px-5 pb-24 pt-[19svh] text-center">
       <!-- Logo inisial (sama dengan sampul) di atas kaligrafi — Revisi Client 2 -->
       <BrandMark v-reveal:zoom decorative class="mb-10 w-[min(30%,118px)]" />
-      <!-- Kaligrafi "دعوة زفاف" (undangan pernikahan), lurus tanpa hiasan -->
+      <!-- Kaligrafi "دعوة زفاف" (undangan pernikahan): teks ber-font Aref Ruqaa agar huruf TERSAMBUNG, lurus satu baris
+           (Revisi Client 3 — SVG lama dari opentype.js tidak menyambung huruf Arab sehingga tampak terpisah per huruf) -->
       <h2 class="sr-only">Undangan pernikahan</h2>
-      <img
+      <p
         v-reveal:rtl="300"
-        :src="calligraphy"
-        alt="دعوة زفاف"
         lang="ar"
-        class="w-[min(74%,290px)] select-none"
-        style="filter: drop-shadow(0 2px 8px rgba(248, 247, 244, 0.9))"
-      />
+        dir="rtl"
+        aria-hidden="true"
+        class="select-none whitespace-nowrap font-arabic text-[clamp(3rem,15vw,4.1rem)] font-bold leading-[1.4] text-ink"
+        style="text-shadow: 0 2px 8px rgba(248, 247, 244, 0.9)"
+      >
+        دعوة زفاف
+      </p>
 
       <h1
         id="beranda-nama"

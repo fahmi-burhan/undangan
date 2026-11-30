@@ -59,6 +59,15 @@ export const contentSchema = z.object({
   timezone: z.string().regex(/^[A-Za-z_]+\/[A-Za-z_]+$/, 'Zona waktu tidak valid.'),
   timezoneLabel: req(6, 'Label zona waktu'),
   sessions: z.array(sessionSchema).min(1, 'Minimal satu sesi acara.').max(4),
+  /** Rangkaian acara (opsional): jam + kegiatan berurutan, catatan di bawahnya. `emphasis` = acara inti (ditebalkan). */
+  rundown: z
+    .object({
+      title: text(40),
+      items: z.array(z.object({ time: req(20, 'Jam rangkaian acara'), text: req(80, 'Kegiatan'), emphasis: z.boolean().optional() })).min(1).max(12),
+      note: text(300),
+    })
+    .nullable()
+    .optional(),
   speakers: z.object({ label: req(40, 'Judul tausiyah'), names: z.array(req(80, 'Nama pengisi')).min(1).max(6) }).nullable(),
   venue: z.object({
     name: req(100, 'Nama tempat'),

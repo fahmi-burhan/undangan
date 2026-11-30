@@ -265,7 +265,8 @@ function edit() {
           <p class="mt-1 text-xs text-ink-soft">Undangan ini berlaku untuk maksimal {{ guest.maxPax }} orang.</p>
         </div>
 
-        <fieldset class="mt-5">
+        <!-- Hanya satu sesi (mis. akad & walimah digabung): tidak perlu memilih, sesinya otomatis terpilih -->
+        <fieldset v-if="event.sessions.length > 1" class="mt-5">
           <legend class="mb-2 text-sm font-bold">Sesi yang dihadiri</legend>
           <div class="flex flex-col gap-2">
             <label v-for="s in event.sessions" :key="s.key" class="flex cursor-pointer items-center gap-3 text-[15px]">

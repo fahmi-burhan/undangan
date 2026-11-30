@@ -95,7 +95,7 @@ function open() {
         style="animation: rise-in 1.1s var(--ease-soft) 1s both"
       >
         <span>{{ event.couple.groom.arabicName }}</span>
-        <span dir="ltr" class="font-display text-[0.55em] italic font-normal text-ink-soft">&amp;</span>
+        <span class="text-[0.7em] text-ink-soft">و</span>
         <span>{{ event.couple.bride.arabicName }}</span>
       </h1>
       <p class="mt-1 text-[13px] font-bold tracking-[0.34em] text-ink" style="animation: rise-in 0.9s var(--ease-soft) 1.3s both">{{ dateLabel }}</p>

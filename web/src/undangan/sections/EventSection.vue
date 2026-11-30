@@ -3,9 +3,10 @@
   berlatar PARALAKS (lapisan kabut warna, masjid, bulan sabit & bintang bergeser dengan kecepatan berbeda saat scroll),
   latarnya berbeda dari bagian mempelai. Akad Nikah dan Walimah dalam SATU kapsul panjang bergaris ganda
   (judul Arab عقد الزواج / وليمة العرس, huruf kapital di awal kata saja, tanpa tombol kalender — Revisi Client 2),
-  alamat & tombol Google Maps sekali di bawahnya (tempatnya sama); di bawahnya kartu pengisi tausiyah.
+  alamat & tombol Google Maps sekali di bawahnya (tempatnya sama); di bawahnya kartu rangkaian acara (jam + kegiatan
+  bergaris waktu, acara inti ditebalkan, catatan — Revisi Client 3, opsional) lalu kartu pengisi tausiyah.
   Dipanggil oleh: App.vue.
-  Memanggil: invitation.ts (konten undangan) (sessions, venue, speakers), shared/date.ts, ParallaxLayer, SideFlower.
+  Memanggil: invitation.ts (konten undangan) (sessions, venue, rundown, speakers), shared/date.ts, ParallaxLayer, SideFlower.
 -->
 <script setup lang="ts">
 import { MapPin } from 'lucide-vue-next';
@@ -33,6 +34,8 @@ const sessions = event.sessions.map((s) => {
   const end = formatTime(s.end, event.timezone, event.timezoneLabel);
   return { ...s, range: `${start} - ${end}` };
 });
+/** Lebar kolom jam rangkaian acara (muat "07.30 - 08.00"). */
+const TIME_COL = '6.2rem';
 </script>
 
 <template>
@@ -69,7 +72,7 @@ const sessions = event.sessions.map((s) => {
     <Lantern class="right-[6%] top-[70px] z-10" :size="42" :delay="-3" />
 
     <div class="relative z-[5] mx-auto max-w-[380px] px-4 pb-28 pt-[150px] text-center">
-      <SectionLabel script="Waktu & Tempat" text="Rangkaian Acara" />
+      <SectionLabel script="Waktu & Tempat" :text="event.rundown ? 'Waktu Pelaksanaan' : 'Rangkaian Acara'" />
       <h2 id="acara-judul" class="sr-only">Waktu dan tempat acara</h2>
 
       <!-- Kapsul panjang (format sebelumnya yang disukai klien — Revisi Client 2): tiap sesi berjudul Arab -->
@@ -115,6 +118,33 @@ const sessions = event.sessions.map((s) => {
           Buka Google Maps
         </a>
       </ArchFrame>
+
+      <!-- Rangkaian acara: jam di kiri, kegiatan di kanan, dihubungkan garis waktu -->
+      <div v-if="event.rundown" class="relative mt-14 rounded-[2rem] bg-paper/90 px-5 pb-8 pt-8 shadow-[0_14px_44px_rgba(30,32,34,0.14)] ring-1 ring-line/35">
+        <SectionLabel :text="event.rundown.title || 'Rangkaian Acara'" />
+        <ol class="relative mx-auto max-w-[300px] text-left">
+          <span class="absolute bottom-4 top-4 w-px bg-line" :style="{ left: `calc(${TIME_COL} + 0.75rem)` }" aria-hidden="true" />
+          <li
+            v-for="(it, i) in event.rundown.items"
+            :key="i"
+            v-reveal="150 + i * 130"
+            class="relative grid items-center gap-x-6 py-3"
+            :style="{ gridTemplateColumns: `${TIME_COL} 1fr` }"
+          >
+            <span class="text-right text-[13px] font-bold tabular-nums tracking-wide text-ink-soft">{{ it.time }}</span>
+            <span
+              class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+              :class="it.emphasis ? 'size-3 bg-ink ring-4 ring-paper' : 'size-2.5 border border-ink-soft bg-paper'"
+              :style="{ left: `calc(${TIME_COL} + 0.75rem)` }"
+              aria-hidden="true"
+            />
+            <span :class="it.emphasis ? 'font-display text-[1.22rem] font-bold leading-snug text-ink' : 'text-[15px] leading-snug text-ink'">{{ it.text }}</span>
+          </li>
+        </ol>
+        <p v-if="event.rundown.note" v-reveal="300" class="mt-6 rounded-2xl bg-cream-tint/70 px-4 py-3.5 text-[13.5px] italic leading-relaxed text-ink">
+          {{ event.rundown.note }}
+        </p>
+      </div>
 
       <!-- Pengisi tausiyah -->
       <div v-if="event.speakers" class="relative mt-14 rounded-[2rem] bg-paper/90 px-6 pb-9 pt-8 shadow-[0_14px_44px_rgba(30,32,34,0.14)] ring-1 ring-line/35">
